@@ -2,21 +2,24 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CumpleOS — Patri</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Syne:wght@800&family=JetBrains+Mono:wght@700;800&display=swap');
-
         :root {
-            --pop-yellow: #FFD600;
-            --pop-red: #FF2A2A;
-            --pop-blue: #0057FF;
+            --pop-yellow: #FFCC00;
+            --pop-red: #EE1C25;
+            --pop-blue: #0077E6;
+            --pop-green: #229922;
             --pop-white: #FFFDF7;
-            --pop-black: #111111;
-            --pop-green: #00C853;
-            --ink-border: 4px solid var(--pop-black);
-            --ink-shadow: 6px 6px 0px var(--pop-black);
-            --ink-shadow-sm: 4px 4px 0px var(--pop-black);
+            --ink-black: #140D0B;
+            --border-thick: 4px solid var(--ink-black);
+            --border-med: 3px solid var(--ink-black);
+            --shadow-hard: 6px 6px 0px var(--ink-black);
+            --shadow-small: 3px 3px 0px var(--ink-black);
+            --taskbar-height: 54px;
         }
 
         * {
@@ -24,19 +27,24 @@
             margin: 0;
             padding: 0;
             user-select: none;
+            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: var(--pop-yellow);
-            color: var(--pop-black);
+        html, body {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            height: 100vh;
-            width: 100vw;
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--pop-red);
+            color: var(--ink-black);
         }
 
-        /* ================= PANTALLA DE BLOQUEO ================= */
+        h1, h2, .window-title, .btn-pop, .lock-title, .icon-label, .task-tab, #start-btn, #clock-box {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        /* ================= PANTALLA DE BLOQUEO POP ART ================= */
         #lock-screen {
             position: fixed;
             inset: 0;
@@ -45,14 +53,12 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: 
-                linear-gradient(90deg, var(--pop-yellow) 50%, var(--pop-blue) 50%),
-                linear-gradient(0deg, var(--pop-red) 50%, transparent 50%);
-            background-size: 100% 50%, 100% 100%;
-            background-repeat: no-repeat;
-            background-position: top, bottom;
-            border: 8px solid var(--pop-black);
-            transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.5s ease;
+            border: 8px solid var(--pop-red);
+            outline: 4px solid var(--ink-black);
+            outline-offset: -8px;
+            background-color: var(--pop-blue);
+            overflow: hidden;
+            transition: transform 0.6s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.45s ease;
         }
 
         #lock-screen.unlocked {
@@ -64,45 +70,48 @@
         .lock-bg-art {
             position: absolute;
             inset: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
-            overflow: hidden;
+            z-index: 0;
         }
 
         .lock-card {
             position: relative;
-            z-index: 2;
-            background: var(--pop-white);
-            border: 5px solid var(--pop-black);
-            box-shadow: 12px 12px 0px var(--pop-black);
-            padding: 2rem 2.2rem;
-            width: min(92vw, 410px);
+            z-index: 5;
+            background-color: rgba(255, 253, 247, 0.95);
+            border: var(--border-thick);
+            border-radius: 26px;
+            box-shadow: 10px 10px 0px var(--ink-black);
+            padding: 26px 32px 28px;
+            width: min(90vw, 345px);
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1.1rem;
+            gap: 12px;
         }
 
         .lock-badge {
-            background: var(--pop-red);
+            background-color: var(--pop-red);
             color: var(--pop-white);
-            border: 3px solid var(--pop-black);
-            padding: 0.25rem 0.9rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            box-shadow: 3px 3px 0px var(--pop-black);
-            transform: rotate(-2deg);
+            border: var(--border-med);
+            border-radius: 999px;
+            padding: 3px 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 2px 2px 0px var(--ink-black);
         }
 
         .avatar-frame {
-            width: 138px;
-            height: 138px;
+            width: 132px;
+            height: 132px;
             border-radius: 50%;
-            border: 5px solid var(--pop-black);
-            background: var(--pop-yellow);
-            box-shadow: 6px 6px 0px var(--pop-black);
+            border: 5px solid var(--ink-black);
+            background-color: var(--pop-yellow);
+            box-shadow: 5px 5px 0px var(--ink-black);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -110,85 +119,98 @@
         }
 
         .lock-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 2rem;
-            font-weight: 800;
-            line-height: 1;
-            text-transform: uppercase;
-            letter-spacing: -0.5px;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--ink-black);
+            background-color: var(--pop-yellow);
+            border: var(--border-med);
+            box-shadow: var(--shadow-small);
+            padding: 2px 24px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
         }
 
         .lock-sub {
-            font-size: 0.95rem;
+            font-size: 13px;
             font-weight: 700;
-            background: var(--pop-blue);
-            color: var(--pop-white);
-            padding: 0.3rem 0.8rem;
-            border: 3px solid var(--pop-black);
+            color: var(--ink-black);
+            opacity: 0.85;
         }
 
         .pass-group {
             width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 0.65rem;
-            margin-top: 0.2rem;
+            gap: 10px;
+            margin-top: 2px;
         }
 
         #pass-input {
             width: 100%;
-            padding: 0.8rem 1rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.35rem;
-            font-weight: 800;
+            padding: 11px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
             text-align: center;
-            letter-spacing: 6px;
-            border: 4px solid var(--pop-black);
-            background: var(--pop-yellow);
-            color: var(--pop-black);
+            letter-spacing: 3px;
+            border: var(--border-thick);
+            border-radius: 14px;
+            background-color: var(--pop-white);
+            color: var(--ink-black);
             outline: none;
-            box-shadow: 4px 4px 0px var(--pop-black);
+            box-shadow: var(--shadow-small);
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         #pass-input:focus {
-            background: var(--pop-white);
+            background-color: #FFF9DB;
         }
 
         .btn-pop {
             cursor: pointer;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 800;
-            font-size: 1rem;
-            text-transform: uppercase;
-            padding: 0.8rem 1.3rem;
-            border: 4px solid var(--pop-black);
-            background: var(--pop-red);
+            font-weight: 700;
+            font-size: 15px;
+            padding: 10px 18px;
+            border: var(--border-med);
+            border-radius: 12px;
+            background-color: var(--pop-red);
             color: var(--pop-white);
-            box-shadow: 5px 5px 0px var(--pop-black);
-            transition: transform 0.1s, box-shadow 0.1s;
+            box-shadow: var(--shadow-small);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.08s ease, background-color 0.12s ease;
+        }
+
+        .btn-pop:hover {
+            filter: brightness(1.06);
         }
 
         .btn-pop:active {
             transform: translate(3px, 3px);
-            box-shadow: 2px 2px 0px var(--pop-black);
+            box-shadow: none;
         }
 
         #pass-error {
             color: var(--pop-red);
-            font-weight: 800;
-            font-size: 0.88rem;
-            min-height: 1.2rem;
+            font-weight: 700;
+            font-size: 13px;
+            min-height: 18px;
         }
 
-        /* ================= ESCRITORIO POP ART ================= */
+        /* ================= ESCRITORIO POP ART (BORDE ROJO + 6 VIÑETAS) ================= */
         #desktop {
             position: relative;
             width: 100vw;
-            height: calc(100vh - 54px);
+            height: calc(100vh - var(--taskbar-height));
             overflow: hidden;
-            background-color: var(--pop-yellow);
-            border: 6px solid var(--pop-black);
-            border-bottom: none;
+            background-color: var(--pop-white);
+            border: 8px solid var(--pop-red);
+            outline: 4px solid var(--ink-black);
+            outline-offset: -8px;
         }
 
         .desktop-bg {
@@ -207,93 +229,103 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.55rem;
+            justify-content: center;
+            padding: 8px 6px;
             cursor: grab;
             z-index: 10;
             border: 3px solid transparent;
-            border-radius: 6px;
-            transition: background 0.15s;
+            border-radius: 14px;
+            touch-action: none;
+            transition: transform 0.1s ease, background-color 0.15s ease;
         }
 
         .desktop-icon:hover {
-            background: rgba(255, 253, 247, 0.55);
-            border-color: var(--pop-black);
+            background-color: rgba(255, 253, 247, 0.45);
+            border: 3px dashed var(--ink-black);
         }
 
         .desktop-icon:active {
             cursor: grabbing;
+            transform: scale(1.05) rotate(-2deg);
+            background-color: var(--pop-white);
+            border: 3px solid var(--ink-black);
+            box-shadow: var(--shadow-hard);
         }
 
         .icon-art {
-            width: 74px;
-            height: 74px;
             display: flex;
             align-items: center;
             justify-content: center;
-            filter: drop-shadow(4px 4px 0px var(--pop-black));
+            filter: drop-shadow(3px 3px 0px var(--ink-black));
             pointer-events: none;
         }
 
         .icon-label {
-            background: var(--pop-white);
-            color: var(--pop-black);
-            border: 3px solid var(--pop-black);
-            box-shadow: 3px 3px 0px var(--pop-black);
-            padding: 0.2rem 0.55rem;
-            font-size: 0.8rem;
-            font-weight: 800;
+            margin-top: 6px;
+            background-color: var(--pop-white);
+            color: var(--ink-black);
+            border: 2.5px solid var(--ink-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
             text-align: center;
             line-height: 1.15;
             pointer-events: none;
         }
 
-        /* ================= VENTANAS ================= */
+        /* ================= VENTANAS ESTILO CÓMIC POP ART ================= */
         .os-window {
             position: absolute;
-            background: var(--pop-white);
-            border: 4px solid var(--pop-black);
-            box-shadow: 9px 9px 0px var(--pop-black);
+            background-color: var(--pop-white);
+            border: var(--border-thick);
+            border-radius: 16px;
+            box-shadow: var(--shadow-hard);
             display: flex;
             flex-direction: column;
-            min-width: 300px;
-            max-width: 95vw;
-            max-height: calc(100vh - 76px);
+            min-width: 310px;
+            max-width: 94vw;
+            max-height: calc(100vh - var(--taskbar-height) - 24px);
             overflow: hidden;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
         }
 
         .window-header {
-            background: var(--pop-blue);
+            background-color: var(--pop-blue);
             color: var(--pop-white);
-            border-bottom: 4px solid var(--pop-black);
-            padding: 0.55rem 0.8rem;
+            border-bottom: var(--border-thick);
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            cursor: grab;
-            gap: 0.6rem;
-        }
-
-        .window-header:active {
-            cursor: grabbing;
+            cursor: move;
+            touch-action: none;
+            gap: 8px;
         }
 
         .window-header.yellow {
-            background: var(--pop-yellow);
-            color: var(--pop-black);
+            background-color: var(--pop-yellow);
+            color: var(--ink-black);
         }
 
         .window-header.red {
-            background: var(--pop-red);
+            background-color: var(--pop-red);
             color: var(--pop-white);
         }
 
         .window-title {
-            font-weight: 800;
-            font-size: 0.98rem;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.3px;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -301,27 +333,34 @@
 
         .window-controls {
             display: flex;
-            gap: 0.4rem;
+            gap: 6px;
             flex-shrink: 0;
         }
 
         .win-btn {
-            width: 30px;
-            height: 30px;
-            border: 3px solid var(--pop-black);
-            background: var(--pop-white);
-            color: var(--pop-black);
-            font-weight: 800;
-            font-size: 0.95rem;
+            width: 28px;
+            height: 28px;
+            border: var(--border-med);
+            border-radius: 8px;
+            background-color: var(--pop-white);
+            color: var(--ink-black);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 2px 2px 0px var(--pop-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
+            line-height: 1;
+        }
+
+        .win-btn:hover {
+            background-color: var(--pop-yellow);
         }
 
         .win-btn.close {
-            background: var(--pop-red);
+            background-color: var(--pop-red);
             color: var(--pop-white);
         }
 
@@ -331,58 +370,63 @@
         }
 
         .window-body {
-            padding: 1rem;
+            padding: 14px;
             overflow-y: auto;
             flex: 1;
-            background: var(--pop-white);
+            background-color: var(--pop-white);
         }
 
         /* Cuadrícula de archivos de vídeo */
         .video-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-            gap: 0.85rem;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 12px;
         }
 
         .video-item {
-            border: 3px solid var(--pop-black);
-            background: var(--pop-yellow);
-            padding: 0.75rem;
-            box-shadow: 4px 4px 0px var(--pop-black);
+            border: 2.5px solid var(--ink-black);
+            border-radius: 12px;
+            background-color: #F4EFE6;
+            padding: 10px 8px;
+            box-shadow: var(--shadow-small);
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 0.45rem;
-            transition: transform 0.1s;
+            gap: 6px;
+            transition: all 0.12s ease;
         }
 
         .video-item:hover {
-            background: var(--pop-white);
-            transform: translate(-2px, -2px);
+            background-color: var(--pop-yellow);
+            transform: translateY(-2px);
         }
 
         .video-item-badge {
-            background: var(--pop-blue);
+            background-color: var(--pop-blue);
             color: var(--pop-white);
-            border: 2px solid var(--pop-black);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 800;
-            padding: 0.15rem 0.45rem;
+            border: 2px solid var(--ink-black);
+            border-radius: 999px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 8px;
         }
 
         .video-item-title {
-            font-weight: 800;
-            font-size: 0.88rem;
+            font-weight: 700;
+            font-size: 12.5px;
             line-height: 1.2;
+            color: var(--ink-black);
         }
 
         /* Reproductor de vídeo */
         .video-player-wrap {
-            background: var(--pop-black);
-            border: 4px solid var(--pop-black);
+            background-color: var(--ink-black);
+            border: var(--border-thick);
+            border-radius: 12px;
+            box-shadow: var(--shadow-small);
             width: 100%;
             aspect-ratio: 16 / 9;
             display: flex;
@@ -399,53 +443,66 @@
         }
 
         .player-footer {
-            margin-top: 0.85rem;
+            margin-top: 12px;
+            background-color: var(--pop-yellow);
+            border: var(--border-med);
+            border-radius: 10px;
+            box-shadow: var(--shadow-small);
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 0.6rem;
+            gap: 8px;
         }
 
-        /* ================= REPRODUCTOR 16-BIT MUSIC ================= */
+        /* ================= REPRODUCTOR 16-BIT MUSIC (IGUAL A LA CAPTURA) ================= */
         .jukebox-screen {
-            background: var(--pop-black);
+            background-color: var(--ink-black);
             color: var(--pop-yellow);
-            border: 4px solid var(--pop-black);
-            padding: 0.9rem;
-            margin-bottom: 0.85rem;
-            font-family: 'JetBrains Mono', monospace;
+            border: var(--border-thick);
+            border-radius: 12px;
+            box-shadow: var(--shadow-small);
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .jukebox-top-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.75rem;
-            margin-bottom: 0.4rem;
-            color: var(--pop-green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #9EE493;
         }
 
         .dsp-toggle {
-            background: var(--pop-green);
-            color: var(--pop-black);
+            background-color: var(--pop-green);
+            color: var(--pop-white);
             border: 2px solid var(--pop-white);
-            padding: 0.15rem 0.5rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 800;
-            font-size: 0.72rem;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 11px;
             cursor: pointer;
+            letter-spacing: 0.4px;
         }
 
         .dsp-toggle.off {
-            background: var(--pop-red);
-            color: var(--pop-white);
+            background-color: #555;
+            color: #DDD;
         }
 
         .track-now-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 800;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
             color: var(--pop-white);
             white-space: nowrap;
             overflow: hidden;
@@ -453,221 +510,269 @@
         }
 
         .track-now-artist {
-            font-size: 0.82rem;
+            font-size: 13px;
+            font-weight: 700;
             color: var(--pop-yellow);
-            margin-bottom: 0.65rem;
+            margin-bottom: 2px;
         }
 
         .eq-bars {
             display: flex;
             align-items: flex-end;
             gap: 4px;
-            height: 22px;
-            margin-bottom: 0.55rem;
+            height: 24px;
+            margin: 2px 0;
         }
 
         .eq-bar {
             flex: 1;
             height: 4px;
-            background: var(--pop-red);
-            transition: height 0.12s ease;
+            background-color: var(--pop-red);
+            border-radius: 3px 3px 0 0;
+            transition: height 0.1s ease, background-color 0.12s ease;
         }
 
         .progress-row {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.75rem;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
             color: var(--pop-white);
         }
 
-        .progress-row input[type="range"],
-        .vol-row input[type="range"] {
+        .progress-row input[type="range"] {
             flex: 1;
             accent-color: var(--pop-yellow);
             cursor: pointer;
         }
 
+        .vol-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--pop-red);
+            cursor: pointer;
+        }
+
         .jukebox-status-box {
-            border: 3px solid var(--pop-black);
-            background: #FFF3CD;
-            padding: 0.6rem 0.75rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            margin-bottom: 0.8rem;
+            border: 2.5px solid var(--ink-black);
+            border-radius: 10px;
+            background-color: #FFF3CD;
+            color: var(--ink-black);
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+            margin-bottom: 10px;
             display: none;
         }
 
         .jukebox-controls {
             display: flex;
             justify-content: center;
-            gap: 0.65rem;
-            margin-bottom: 0.9rem;
+            gap: 10px;
+            margin-bottom: 12px;
         }
 
         .track-list {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            margin-bottom: 0.85rem;
+            gap: 6px;
+            margin-bottom: 12px;
         }
 
         .track-row {
-            border: 3px solid var(--pop-black);
-            padding: 0.55rem 0.75rem;
-            background: var(--pop-white);
-            box-shadow: 3px 3px 0px var(--pop-black);
+            border: 2.5px solid var(--ink-black);
+            border-radius: 10px;
+            padding: 8px 12px;
+            background-color: #F4EFE6;
+            color: var(--ink-black);
             display: flex;
             align-items: center;
             justify-content: space-between;
             cursor: pointer;
-            font-weight: 800;
-            font-size: 0.85rem;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: background-color 0.12s ease;
+        }
+
+        .track-row:hover {
+            background-color: var(--pop-yellow);
         }
 
         .track-row.active {
-            background: var(--pop-blue);
+            background-color: var(--pop-blue);
             color: var(--pop-white);
+            box-shadow: 2px 2px 0px var(--ink-black);
         }
 
         .track-num {
-            background: var(--pop-black);
+            background-color: var(--ink-black);
             color: var(--pop-yellow);
-            font-family: 'JetBrains Mono', monospace;
-            padding: 0.15rem 0.4rem;
-            font-size: 0.75rem;
-            margin-right: 0.55rem;
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-size: 12px;
+            margin-right: 8px;
         }
 
         .vol-row {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            font-weight: 800;
-            font-size: 0.85rem;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 13px;
         }
 
-        /* ================= BARRA DE TAREAS ================= */
+        /* ================= BARRA DE TAREAS INFERIOR ================= */
         #taskbar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            height: 54px;
-            background: var(--pop-yellow);
-            border: 6px solid var(--pop-black);
+            height: var(--taskbar-height);
+            background-color: var(--pop-yellow);
+            border-top: var(--border-thick);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 0.6rem;
+            padding: 0 10px;
             z-index: 8000;
-            gap: 0.5rem;
+            gap: 10px;
         }
 
         .taskbar-left {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
             overflow-x: auto;
             flex: 1;
+            height: 38px;
         }
 
         #start-btn {
-            background: var(--pop-red);
+            height: 38px;
+            background-color: var(--pop-red);
             color: var(--pop-white);
-            border: 3px solid var(--pop-black);
-            box-shadow: 3px 3px 0px var(--pop-black);
-            padding: 0.3rem 0.85rem;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 800;
-            font-size: 0.92rem;
+            border: var(--border-med);
+            border-radius: 12px;
+            box-shadow: var(--shadow-small);
+            padding: 0 14px;
+            font-weight: 700;
+            font-size: 15px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 8px;
             flex-shrink: 0;
         }
 
         #start-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0px var(--pop-black);
+            transform: translate(3px, 3px);
+            box-shadow: none;
+            background-color: #c8141c;
         }
 
         .task-tab {
-            background: var(--pop-white);
-            color: var(--pop-black);
-            border: 3px solid var(--pop-black);
-            box-shadow: 3px 3px 0px var(--pop-black);
-            padding: 0.28rem 0.75rem;
-            font-weight: 800;
-            font-size: 0.82rem;
+            height: 36px;
+            background-color: var(--pop-white);
+            color: var(--ink-black);
+            border: var(--border-med);
+            border-radius: 10px;
+            box-shadow: 2px 2px 0px var(--ink-black);
+            padding: 0 12px;
+            font-weight: 700;
+            font-size: 13px;
             cursor: pointer;
             white-space: nowrap;
-            max-width: 170px;
+            max-width: 185px;
             overflow: hidden;
             text-overflow: ellipsis;
+            display: inline-flex;
+            align-items: center;
         }
 
         .task-tab.active {
-            background: var(--pop-blue);
+            background-color: var(--pop-blue);
             color: var(--pop-white);
+            transform: translate(2px, 2px);
+            box-shadow: none;
         }
 
         #clock-box {
-            background: var(--pop-white);
-            border: 3px solid var(--pop-black);
-            box-shadow: 3px 3px 0px var(--pop-black);
-            padding: 0.28rem 0.75rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 800;
-            font-size: 0.88rem;
+            height: 38px;
+            background-color: var(--pop-white);
+            color: var(--ink-black);
+            border: var(--border-med);
+            border-radius: 10px;
+            box-shadow: 2px 2px 0px var(--ink-black);
+            padding: 0 14px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
             flex-shrink: 0;
         }
 
-        /* Menú Inicio */
+        /* ================= MENÚ INICIO ================= */
         #start-menu {
             position: fixed;
-            bottom: 58px;
+            bottom: calc(var(--taskbar-height) + 6px);
             left: 10px;
-            width: 260px;
-            background: var(--pop-white);
-            border: 4px solid var(--pop-black);
-            box-shadow: 8px 8px 0px var(--pop-black);
+            width: 265px;
+            background-color: var(--pop-white);
+            border: var(--border-thick);
+            border-radius: 16px;
+            box-shadow: var(--shadow-hard);
             z-index: 8500;
             display: none;
-            flex-direction: column;
+            overflow: hidden;
         }
 
         #start-menu.open {
             display: flex;
+            animation: popIn 0.15s ease;
         }
 
-        .start-banner {
-            background: var(--pop-blue);
+        .start-sidebar {
+            width: 40px;
+            background-color: var(--pop-blue);
+            border-right: var(--border-thick);
             color: var(--pop-white);
-            padding: 0.75rem 1rem;
-            font-family: 'Syne', sans-serif;
-            font-weight: 800;
-            border-bottom: 4px solid var(--pop-black);
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            padding: 14px 6px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+        }
+
+        .start-items-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 6px;
+            gap: 4px;
         }
 
         .start-item {
-            padding: 0.75rem 1rem;
-            border-bottom: 3px solid var(--pop-black);
-            font-weight: 800;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            background: var(--pop-white);
-        }
-
-        .start-item:last-child {
-            border-bottom: none;
+            gap: 10px;
+            background-color: var(--pop-white);
         }
 
         .start-item:hover {
-            background: var(--pop-yellow);
+            background-color: var(--pop-yellow);
+            border: 2px solid var(--ink-black);
         }
 
         @keyframes shake {
@@ -679,6 +784,16 @@
         .shake {
             animation: shake 0.35s ease;
         }
+
+        @media (max-width: 600px) {
+            .os-window {
+                width: 94vw !important;
+                left: 3vw !important;
+            }
+            .desktop-icon {
+                width: 94px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -687,47 +802,50 @@
     <div id="lock-screen">
         <!-- Ilustración Pop Art con avión de fondo -->
         <svg class="lock-bg-art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-            <!-- Bloques geométricos -->
-            <rect x="0" y="0" width="600" height="400" fill="#FFD600" stroke="#111111" stroke-width="8"/>
-            <rect x="600" y="0" width="600" height="400" fill="#0057FF" stroke="#111111" stroke-width="8"/>
-            <rect x="0" y="400" width="600" height="400" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
-            <rect x="600" y="400" width="600" height="400" fill="#FFD600" stroke="#111111" stroke-width="8"/>
-            <!-- Estela y Avión estilo Pop Art -->
+            <rect x="0" y="0" width="600" height="400" fill="#0077E6" stroke="#140D0B" stroke-width="8"/>
+            <rect x="600" y="0" width="600" height="400" fill="#FFCC00" stroke="#140D0B" stroke-width="8"/>
+            <rect x="0" y="400" width="600" height="400" fill="#EE1C25" stroke="#140D0B" stroke-width="8"/>
+            <rect x="600" y="400" width="600" height="400" fill="#0077E6" stroke="#140D0B" stroke-width="8"/>
             <path d="M -50 230 Q 220 140 430 165" fill="none" stroke="#FFFDF7" stroke-width="14" stroke-dasharray="24 18" stroke-linecap="round"/>
             <g transform="translate(880, 120) rotate(-14)">
-                <path d="M 0 40 L 140 10 L 180 25 L 145 48 L 175 75 L 150 82 L 105 55 L 45 72 L 30 95 L 12 92 L 22 62 L -10 52 Z" fill="#FFFDF7" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
-                <circle cx="115" cy="30" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
-                <circle cx="92" cy="35" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
-                <circle cx="69" cy="40" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
+                <path d="M 0 40 L 140 10 L 180 25 L 145 48 L 175 75 L 150 82 L 105 55 L 45 72 L 30 95 L 12 92 L 22 62 L -10 52 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="7" stroke-linejoin="round"/>
+                <circle cx="115" cy="30" r="6" fill="#0077E6" stroke="#140D0B" stroke-width="3"/>
+                <circle cx="92" cy="35" r="6" fill="#0077E6" stroke="#140D0B" stroke-width="3"/>
+                <circle cx="69" cy="40" r="6" fill="#0077E6" stroke="#140D0B" stroke-width="3"/>
             </g>
-            <!-- Estrella decorativa -->
-            <polygon points="180,620 205,675 265,680 220,720 233,778 180,748 127,778 140,720 95,680 155,675" fill="#0057FF" stroke="#111111" stroke-width="7"/>
+            <polygon points="180,620 205,675 265,680 220,720 233,778 180,748 127,778 140,720 95,680 155,675" fill="#FFCC00" stroke="#140D0B" stroke-width="7"/>
         </svg>
 
         <div class="lock-card" id="lock-card">
             <span class="lock-badge">EDICIÓN ESPECIAL · CUMPLEOS</span>
             <div class="avatar-frame">
-                <!-- Avatar Pop Art de Patri (gafas, pelo largo, sonrisa) -->
-                <svg viewBox="0 0 200 200" width="138" height="138">
-                    <rect width="200" height="200" fill="#FFD600"/>
-                    <!-- Melena larga oscura -->
-                    <path d="M 42 85 C 35 140, 32 185, 45 200 L 155 200 C 168 185, 165 140, 158 85 C 155 35, 130 22, 100 22 C 70 22, 45 35, 42 85 Z" fill="#1A1A1A" stroke="#111111" stroke-width="6"/>
-                    <!-- Cuello y camiseta roja -->
-                    <rect x="82" y="135" width="36" height="30" fill="#FAD2B8" stroke="#111111" stroke-width="5"/>
-                    <path d="M 45 200 C 50 165, 70 158, 100 158 C 130 158, 150 165, 155 200 Z" fill="#FF2A2A" stroke="#111111" stroke-width="6"/>
-                    <!-- Rostro -->
-                    <path d="M 62 78 C 62 122, 78 144, 100 144 C 122 144, 138 122, 138 78 C 138 48, 120 38, 100 38 C 80 38, 62 48, 62 78 Z" fill="#FAD2B8" stroke="#111111" stroke-width="6"/>
-                    <!-- Flequillo / mechones laterales -->
-                    <path d="M 60 80 C 66 54, 88 45, 108 42 C 125 50, 136 62, 140 82 C 142 50, 124 30, 100 30 C 74 30, 58 50, 60 80 Z" fill="#1A1A1A" stroke="#111111" stroke-width="5"/>
-                    <!-- Gafas Pop Art -->
-                    <rect x="66" y="76" width="28" height="22" rx="5" fill="#FFFDF7" stroke="#111111" stroke-width="5"/>
-                    <rect x="106" y="76" width="28" height="22" rx="5" fill="#FFFDF7" stroke="#111111" stroke-width="5"/>
-                    <line x1="94" y1="85" x2="106" y2="85" stroke="#111111" stroke-width="5"/>
-                    <!-- Ojos -->
-                    <circle cx="80" cy="87" r="4" fill="#111111"/>
-                    <circle cx="120" cy="87" r="4" fill="#111111"/>
-                    <!-- Sonrisa -->
-                    <path d="M 83 114 Q 100 132 117 114 Z" fill="#FF2A2A" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+                <!-- Avatar Pop Art de Patri -->
+                <svg viewBox="0 0 140 140" width="126" height="126">
+                    <rect width="140" height="140" fill="#0077E6"/>
+                    <path d="M32 62 C26 95 24 125 30 140 L110 140 C116 125 114 95 108 62 C104 32 88 18 70 18 C52 18 36 32 32 62 Z" fill="#3B2314" stroke="#140D0B" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M34 140 C36 118 52 110 70 110 C88 110 104 118 106 140 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="5" stroke-linejoin="round"/>
+                    <rect x="61" y="94" width="18" height="22" rx="6" fill="#FFD3B6" stroke="#140D0B" stroke-width="4.5"/>
+                    <path d="M44 60 C44 40 55 28 70 28 C85 28 96 40 96 60 C96 82 85 98 70 98 C55 98 44 82 44 60 Z" fill="#FFD3B6" stroke="#140D0B" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M45 45 C36 62 34 98 38 136" fill="none" stroke="#3B2314" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M45 45 C36 62 34 98 38 136" fill="none" stroke="#140D0B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M95 45 C104 62 106 98 102 136" fill="none" stroke="#3B2314" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M95 45 C104 62 106 98 102 136" fill="none" stroke="#140D0B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M42 54 C46 34 62 26 74 26 C86 26 96 36 98 54 C88 42 76 38 66 44 C58 38 48 44 42 54 Z" fill="#3B2314" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
+                    <ellipse cx="52" cy="72" rx="5.5" ry="3.5" fill="#FF7B7B"/>
+                    <ellipse cx="88" cy="72" rx="5.5" ry="3.5" fill="#FF7B7B"/>
+                    <circle cx="57" cy="61" r="3.8" fill="#140D0B"/>
+                    <circle cx="58.2" cy="59.8" r="1.3" fill="#FFFDF7"/>
+                    <circle cx="83" cy="61" r="3.8" fill="#140D0B"/>
+                    <circle cx="84.2" cy="59.8" r="1.3" fill="#FFFDF7"/>
+                    <g fill="rgba(255, 253, 247, 0.28)" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round">
+                        <rect x="44" y="51" width="23" height="18" rx="6"/>
+                        <rect x="73" y="51" width="23" height="18" rx="6"/>
+                    </g>
+                    <path d="M67 59 L73 59" stroke="#140D0B" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M44 57 L39 55" stroke="#140D0B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M96 57 L101 55" stroke="#140D0B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M70 64 Q67 69 71 70" fill="none" stroke="#140D0B" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M57 77 Q70 91 83 77 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="3.8" stroke-linejoin="round"/>
                 </svg>
             </div>
             <h1 class="lock-title">Patri</h1>
@@ -735,7 +853,7 @@
 
             <div class="pass-group">
                 <input type="password" id="pass-input" maxlength="8" placeholder="••••" inputmode="numeric" autocomplete="off">
-                <button class="btn-pop" id="unlock-btn">Desbloquear</button>
+                <button class="btn-pop" id="unlock-btn" style="width: 100%;">Desbloquear</button>
                 <div id="pass-error"></div>
             </div>
         </div>
@@ -743,87 +861,111 @@
 
     <!-- ================= ESCRITORIO ================= -->
     <main id="desktop">
-        <!-- Fondo mural neo-expresionista / pop art -->
-        <svg class="desktop-bg" viewBox="0 0 1440 900" preserveAspectRatio="none">
-            <rect x="0" y="0" width="460" height="310" fill="#FFD600" stroke="#111111" stroke-width="8"/>
-            <rect x="460" y="0" width="520" height="310" fill="#0057FF" stroke="#111111" stroke-width="8"/>
-            <rect x="980" y="0" width="460" height="310" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
+        <!-- Fondo mural pop art de 6 viñetas (exactamente como la captura) -->
+        <svg class="desktop-bg" viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <!-- Fila 1 -->
+            <rect x="0" y="0" width="600" height="300" fill="#FFCC00" stroke="#140D0B" stroke-width="7"/>
+            <rect x="600" y="0" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
+            <!-- Fila 2 -->
+            <rect x="0" y="300" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
+            <rect x="600" y="300" width="600" height="300" fill="#EE1C25" stroke="#140D0B" stroke-width="7"/>
+            <!-- Fila 3 -->
+            <rect x="0" y="600" width="600" height="300" fill="#FFCC00" stroke="#140D0B" stroke-width="7"/>
+            <rect x="600" y="600" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
 
-            <rect x="0" y="310" width="460" height="300" fill="#0057FF" stroke="#111111" stroke-width="8"/>
-            <rect x="460" y="310" width="520" height="300" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
-            <rect x="980" y="310" width="460" height="300" fill="#FFD600" stroke="#111111" stroke-width="8"/>
+            <!-- Viñeta Superior Izquierda: Ojos y sonrisa -->
+            <g transform="translate(170, 55)">
+                <path d="M25 65 Q65 40 100 65 Q65 85 25 65 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
+                <circle cx="72" cy="64" r="10" fill="#140D0B"/>
+                <path d="M115 65 Q150 40 185 65 Q150 85 115 65 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
+                <circle cx="158" cy="64" r="10" fill="#140D0B"/>
+                <path d="M75 105 Q105 125 135 102" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
+            </g>
 
-            <rect x="0" y="610" width="460" height="290" fill="#FFD600" stroke="#111111" stroke-width="8"/>
-            <rect x="460" y="610" width="520" height="290" fill="#0057FF" stroke="#111111" stroke-width="8"/>
-            <rect x="980" y="610" width="460" height="290" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
+            <!-- Viñeta Superior Derecha: Corazón rojo -->
+            <g transform="translate(820, 75)">
+                <path d="M80 132 C80 132 18 92 18 48 C18 24 38 14 56 14 C69 14 77 22 80 32 C83 22 91 14 104 14 C122 14 142 24 142 48 C142 92 80 132 80 132 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="7" stroke-linejoin="round"/>
+            </g>
 
-            <!-- Motivos expresionistas -->
-            <path d="M 140 160 Q 210 115 280 160 Q 210 205 140 160 Z" fill="#FFFDF7" stroke="#111111" stroke-width="8"/>
-            <circle cx="210" cy="160" r="22" fill="#111111"/>
-            <path d="M 160 225 Q 215 265 270 220" fill="none" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+            <!-- Viñeta Central Izquierda: Dos corazones rojos -->
+            <g transform="translate(150, 385)">
+                <path d="M58 118 C58 118 14 84 14 48 C14 28 28 18 42 18 C51 18 56 25 58 33 C60 25 65 18 74 18 C88 18 102 28 102 48 C102 84 58 118 58 118 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6.5" stroke-linejoin="round"/>
+                <path d="M162 118 C162 118 118 84 118 48 C118 28 132 18 146 18 C155 18 160 25 162 33 C164 25 169 18 178 18 C192 18 206 28 206 48 C206 84 162 118 162 118 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6.5" stroke-linejoin="round"/>
+            </g>
 
-            <path d="M 720 115 C 690 75, 630 95, 645 150 C 660 195, 720 230, 720 230 C 720 230, 780 195, 795 150 C 810 95, 750 75, 720 115 Z" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
-            <path d="M 190 420 C 160 380, 100 400, 115 455 C 130 500, 190 535, 190 535 C 190 535, 250 500, 265 455 C 280 400, 220 380, 190 420 Z" fill="#FF2A2A" stroke="#111111" stroke-width="8"/>
+            <!-- Viñeta Central Derecha: Arco verde y llama amarilla -->
+            <g transform="translate(790, 370)">
+                <path d="M75 85 C115 35 175 45 165 135" fill="none" stroke="#229922" stroke-width="18" stroke-linecap="round"/>
+                <path d="M75 85 C115 35 175 45 165 135" fill="none" stroke="#140D0B" stroke-width="5" stroke-linecap="round"/>
+                <path d="M118 135 C106 115 118 96 125 88 C132 98 144 115 132 135 Z" fill="#FFCC00" stroke="#140D0B" stroke-width="5.5" stroke-linejoin="round"/>
+            </g>
 
-            <path d="M 1160 490 C 1160 380, 1260 380, 1260 490" fill="none" stroke="#008F39" stroke-width="18" stroke-linecap="round"/>
-            <path d="M 1160 490 C 1160 380, 1260 380, 1260 490" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 1210 425 C 1192 455, 1195 485, 1210 495 C 1225 485, 1228 455, 1210 425 Z" fill="#FFD600" stroke="#111111" stroke-width="6"/>
+            <!-- Viñeta Inferior Izquierda: Trazo sonrisa -->
+            <g transform="translate(170, 680)">
+                <path d="M35 55 Q100 105 165 55" fill="none" stroke="#140D0B" stroke-width="7" stroke-linecap="round"/>
+                <path d="M28 48 Q38 56 32 66" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
+                <path d="M172 48 Q162 56 168 66" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
+            </g>
 
-            <path d="M 140 730 Q 225 785 310 725" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round"/>
-            <path d="M 650 790 L 680 710 L 720 755 L 760 710 L 790 790 Z" fill="#FF2A2A" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+            <!-- Viñeta Inferior Derecha: Corona / Estrella roja -->
+            <g transform="translate(800, 675)">
+                <path d="M100 32 C112 32 118 46 118 60 C138 42 172 46 182 70 C168 86 146 92 126 92 L138 128 L62 128 L74 92 C54 92 32 86 18 70 C28 46 62 42 82 60 C82 46 88 32 100 32 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
+                <polygon points="92,34 108,34 100,16" fill="#FFCC00" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
+            </g>
         </svg>
 
         <!-- ICONO 1: Carpeta Málaga (rayas azules y blancas, SIN TEXTO) -->
-        <div class="desktop-icon" id="icon-malaga" style="top: 26px; left: 26px;" data-action="folder-malaga" title="Abrir carpeta">
+        <div class="desktop-icon" id="icon-malaga" style="top: 20px; left: 20px;" data-action="folder-malaga" title="Abrir carpeta">
             <div class="icon-art">
-                <svg viewBox="0 0 100 84" width="74" height="64">
+                <svg viewBox="0 0 64 64" width="64" height="64">
                     <defs>
-                        <pattern id="malaga-stripes" width="14" height="14" patternUnits="userSpaceOnUse">
-                            <rect width="7" height="14" fill="#0057FF"/>
-                            <rect x="7" width="7" height="14" fill="#FFFDF7"/>
+                        <pattern id="blueWhiteStripes" width="12" height="12" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="0" width="6" height="12" fill="#0077E6"/>
+                            <rect x="6" y="0" width="6" height="12" fill="#FFFDF7"/>
                         </pattern>
                     </defs>
-                    <path d="M 6 18 L 6 10 Q 6 6 10 6 L 38 6 L 46 18 L 90 18 Q 94 18 94 22 L 94 74 Q 94 78 90 78 L 10 78 Q 6 78 6 74 Z" fill="#0057FF" stroke="#111111" stroke-width="5"/>
-                    <rect x="6" y="24" width="88" height="54" rx="4" fill="url(#malaga-stripes)" stroke="#111111" stroke-width="5"/>
+                    <path d="M6 16 C6 13 8 11 11 11 L26 11 L32 18 L53 18 C56 18 58 20 58 23 L58 50 C58 53 56 55 53 55 L11 55 C8 55 6 53 6 50 Z" fill="url(#blueWhiteStripes)" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M6 25 L58 25" stroke="#140D0B" stroke-width="4.5"/>
                 </svg>
             </div>
         </div>
 
-        <!-- ICONO 2: Carpeta Erasmus (azul con estrella amarilla, SIN TEXTO) -->
-        <div class="desktop-icon" id="icon-erasmus" style="top: 122px; left: 26px;" data-action="folder-erasmus" title="Abrir carpeta">
+        <!-- ICONO 2: Carpeta Erasmus (azul eléctrico con estrella amarilla, SIN TEXTO) -->
+        <div class="desktop-icon" id="icon-erasmus" style="top: 112px; left: 20px;" data-action="folder-erasmus" title="Abrir carpeta">
             <div class="icon-art">
-                <svg viewBox="0 0 100 84" width="74" height="64">
-                    <path d="M 6 18 L 6 10 Q 6 6 10 6 L 38 6 L 46 18 L 90 18 Q 94 18 94 22 L 94 74 Q 94 78 90 78 L 10 78 Q 6 78 6 74 Z" fill="#0039A6" stroke="#111111" stroke-width="5"/>
-                    <rect x="6" y="24" width="88" height="54" rx="4" fill="#0057FF" stroke="#111111" stroke-width="5"/>
-                    <polygon points="50,32 55,44 68,45 58,53 61,66 50,59 39,66 42,53 32,45 45,44" fill="#FFD600" stroke="#111111" stroke-width="3.5"/>
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                    <path d="M6 16 C6 13 8 11 11 11 L26 11 L32 18 L53 18 C56 18 58 20 58 23 L58 50 C58 53 56 55 53 55 L11 55 C8 55 6 53 6 50 Z" fill="#0077E6" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M6 25 L58 25" stroke="#140D0B" stroke-width="4.5"/>
+                    <polygon points="44,33 46,38 51,38 47,41 48,46 44,43 40,46 41,41 37,38 42,38" fill="#FFCC00" stroke="#140D0B" stroke-width="2.5" stroke-linejoin="round"/>
                 </svg>
             </div>
         </div>
 
         <!-- ICONO 3: Modo Aleatorio -->
-        <div class="desktop-icon" id="icon-random" style="top: 226px; left: 26px;" data-action="random-mode">
+        <div class="desktop-icon" id="icon-random" style="top: 204px; left: 20px;" data-action="random-mode">
             <div class="icon-art">
-                <svg viewBox="0 0 84 84" width="70" height="70">
-                    <rect x="6" y="6" width="72" height="72" rx="14" fill="#00C853" stroke="#111111" stroke-width="5"/>
-                    <path d="M 22 30 H 36 L 48 54 H 62" fill="none" stroke="#FFFDF7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M 22 54 H 36 L 48 30 H 62" fill="none" stroke="#FFD600" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                    <polygon points="64,30 55,23 55,37" fill="#FFD600" stroke="#111111" stroke-width="2"/>
-                    <polygon points="64,54 55,47 55,61" fill="#FFFDF7" stroke="#111111" stroke-width="2"/>
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                    <rect x="6" y="6" width="52" height="52" rx="14" fill="#229922" stroke="#140D0B" stroke-width="4.5"/>
+                    <path d="M15 22 H24 L39 42 H48" fill="none" stroke="#FFFDF7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M43 36 L50 42 L43 48" fill="none" stroke="#FFFDF7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M15 42 H24 L39 22 H48" fill="none" stroke="#FFCC00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M43 16 L50 22 L43 28" fill="none" stroke="#FFCC00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
             <div class="icon-label">Modo Aleatorio</div>
         </div>
 
         <!-- ICONO 4: 16-Bit Music -->
-        <div class="desktop-icon" id="icon-music" style="top: 356px; left: 26px;" data-action="music-player">
+        <div class="desktop-icon" id="icon-music" style="top: 318px; left: 20px;" data-action="music-player">
             <div class="icon-art">
-                <svg viewBox="0 0 84 84" width="70" height="70">
-                    <rect x="8" y="10" width="68" height="64" rx="10" fill="#FFD600" stroke="#111111" stroke-width="5"/>
-                    <rect x="18" y="18" width="48" height="22" rx="4" fill="#111111"/>
-                    <circle cx="27" cy="29" r="5" fill="#FF2A2A"/>
-                    <circle cx="57" cy="29" r="5" fill="#FF2A2A"/>
-                    <circle cx="28" cy="56" r="10" fill="#0057FF" stroke="#111111" stroke-width="4"/>
-                    <circle cx="56" cy="56" r="10" fill="#FF2A2A" stroke="#111111" stroke-width="4"/>
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                    <rect x="6" y="12" width="52" height="42" rx="10" fill="#FFCC00" stroke="#140D0B" stroke-width="4.5"/>
+                    <rect x="13" y="18" width="38" height="14" rx="4" fill="#140D0B"/>
+                    <rect x="17" y="22" width="12" height="6" rx="2" fill="#229922"/>
+                    <rect x="35" y="22" width="12" height="6" rx="2" fill="#EE1C25"/>
+                    <circle cx="21" cy="43" r="6" fill="#EE1C25" stroke="#140D0B" stroke-width="3.5"/>
+                    <circle cx="43" cy="43" r="6" fill="#0077E6" stroke="#140D0B" stroke-width="3.5"/>
+                    <path d="M16 12 L22 5 L42 5 L48 12" fill="none" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
                 </svg>
             </div>
             <div class="icon-label">16-Bit Music</div>
@@ -835,17 +977,27 @@
 
     <!-- ================= MENÚ INICIO Y BARRA DE TAREAS ================= -->
     <div id="start-menu">
-        <div class="start-banner">CumpleOS · Patri</div>
-        <div class="start-item" data-menu="folder-malaga">📁 Carpeta 01 (Málaga)</div>
-        <div class="start-item" data-menu="folder-erasmus">⭐ Carpeta 02 (Erasmus)</div>
-        <div class="start-item" data-menu="random-mode">🔀 Modo Aleatorio</div>
-        <div class="start-item" data-menu="music-player">🎵 16-Bit Music</div>
-        <div class="start-item" data-menu="lock">🔒 Bloquear pantalla</div>
+        <div class="start-sidebar">CumpleOS</div>
+        <div class="start-items-col">
+            <div class="start-item" data-menu="folder-malaga">📁 Carpeta 01 (Málaga)</div>
+            <div class="start-item" data-menu="folder-erasmus">⭐ Carpeta 02 (Erasmus)</div>
+            <div class="start-item" data-menu="random-mode">🔀 Modo Aleatorio</div>
+            <div class="start-item" data-menu="music-player">🎵 16-Bit Music</div>
+            <div class="start-item" data-menu="lock">🔒 Bloquear pantalla</div>
+        </div>
     </div>
 
     <footer id="taskbar">
         <div class="taskbar-left" id="taskbar-tabs">
-            <button id="start-btn">⊞ Inicio</button>
+            <button id="start-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                    <rect x="2" y="2" width="9" height="9" rx="2" fill="#FFCC00" stroke="#140D0B" stroke-width="2.5"/>
+                    <rect x="13" y="2" width="9" height="9" rx="2" fill="#FFFDF7" stroke="#140D0B" stroke-width="2.5"/>
+                    <rect x="2" y="13" width="9" height="9" rx="2" fill="#0077E6" stroke="#140D0B" stroke-width="2.5"/>
+                    <rect x="13" y="13" width="9" height="9" rx="2" fill="#229922" stroke="#140D0B" stroke-width="2.5"/>
+                </svg>
+                Inicio
+            </button>
         </div>
         <div id="clock-box">00:00</div>
     </footer>
@@ -1110,7 +1262,7 @@
                     <div class="window-title">${title}</div>
                     <div class="window-controls">
                         <button class="win-btn min" title="Minimizar">_</button>
-                        <button class="win-btn close" title="Cerrar">✕</button>
+                        <button class="win-btn close" title="Cerrar">X</button>
                     </div>
                 </div>
                 <div class="window-body">${contentHTML}</div>
@@ -1195,8 +1347,8 @@
 
         function openFolderWindow(categoria) {
             const lista = VIDEOS_CUMPLEANOS.filter(v => v.categoria === categoria);
-            const titulo = categoria === "malaga" ? "📁 Carpeta 01 — Málaga (15 vídeos)" : "⭐ Carpeta 02 — Erasmus (15 vídeos)";
-            const color = categoria === "malaga" ? "" : "red";
+            const titulo = categoria === "malaga" ? "Málaga" : "Erasmus";
+            const color = categoria === "malaga" ? "yellow" : "";
 
             const cards = lista.map((v, idx) => `
                 <div class="video-item" data-vid-id="${v.id}">
@@ -1210,9 +1362,9 @@
                 id: `win-folder-${categoria}`,
                 title: titulo,
                 headerColor: color,
-                width: "min(92vw, 620px)",
-                left: categoria === "malaga" ? "145px" : "185px",
-                top: categoria === "malaga" ? "32px" : "68px",
+                width: "min(92vw, 560px)",
+                left: categoria === "malaga" ? "155px" : "195px",
+                top: categoria === "malaga" ? "38px" : "78px",
                 contentHTML: `<div class="video-grid">${cards}</div>`,
                 onMount: (win) => {
                     win.querySelectorAll(".video-item").forEach(card => {
@@ -1230,18 +1382,18 @@
             pauseMusicIfPlaying();
             createWindow({
                 id: "win-video-player",
-                title: `🎬 ${videoObj.autor}`,
-                headerColor: "yellow",
-                width: "min(94vw, 640px)",
-                left: "210px",
-                top: "50px",
+                title: `${videoObj.autor}`,
+                headerColor: "red",
+                width: "min(94vw, 580px)",
+                left: "215px",
+                top: "52px",
                 contentHTML: `
                     <div class="video-player-wrap">
                         <video id="active-video-el" controls autoplay playsinline src="${videoObj.url}"></video>
                     </div>
                     <div class="player-footer">
-                        <div style="font-weight:800;">De: ${videoObj.autor}</div>
-                        <button class="btn-pop" id="btn-next-in-folder" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Siguiente vídeo ⏭</button>
+                        <div style="font-weight:700;">De: ${videoObj.autor}</div>
+                        <button class="btn-pop" id="btn-next-in-folder" style="background:#FFFDF7; color:#140D0B; padding:6px 14px; font-size:13px;">Siguiente vídeo ⏭</button>
                     </div>
                 `,
                 onMount: (win) => {
@@ -1274,9 +1426,9 @@
             const first = getNextRandomVideo();
             createWindow({
                 id: "win-random-player",
-                title: "🔀 Modo Aleatorio — Todas las felicitaciones",
-                headerColor: "red",
-                width: "min(94vw, 640px)",
+                title: "Modo Aleatorio",
+                headerColor: "",
+                width: "min(94vw, 580px)",
                 left: "190px",
                 top: "45px",
                 contentHTML: `
@@ -1284,8 +1436,8 @@
                         <video id="random-video-el" controls autoplay playsinline src="${first.url}"></video>
                     </div>
                     <div class="player-footer">
-                        <div id="random-author-lbl" style="font-weight:800;">Reproduciendo: ${first.autor}</div>
-                        <button class="btn-pop" id="btn-skip-random" style="padding:0.45rem 0.9rem; font-size:0.85rem;">Otro aleatorio 🔀</button>
+                        <div id="random-author-lbl" style="font-weight:700;">Reproduciendo: ${first.autor}</div>
+                        <button class="btn-pop" id="btn-skip-random" style="background:#229922; color:#FFFDF7; padding:6px 14px; font-size:13px;">Siguiente vídeo 🔀</button>
                     </div>
                 `,
                 onMount: (win) => {
@@ -1320,7 +1472,6 @@
                 musicAudioCtx = new AudioCtx();
                 const source = musicAudioCtx.createMediaElementSource(audioEl);
 
-                // Filtro paso banda estilo altavoz de consola clásica
                 const lowpass = musicAudioCtx.createBiquadFilter();
                 lowpass.type = "lowpass";
                 lowpass.frequency.value = 5200;
@@ -1329,12 +1480,11 @@
                 highpass.type = "highpass";
                 highpass.frequency.value = 140;
 
-                // Procesador Bitcrusher / Reducción de muestreo 16-bit
                 const bufferSize = 4096;
                 dspNode = musicAudioCtx.createScriptProcessor(bufferSize, 1, 1);
-                const bits = 6; // Cuantización retro marcada
+                const bits = 6;
                 const step = Math.pow(0.5, bits);
-                const normFreq = 0.28; // Reducción de frecuencia de muestreo
+                const normFreq = 0.28;
                 let phaser = 0;
                 let lastSample = 0;
 
@@ -1359,9 +1509,7 @@
                 highpass.connect(lowpass);
                 lowpass.connect(dspNode);
                 dspNode.connect(musicAudioCtx.destination);
-            } catch (err) {
-                // Si el navegador limita Web Audio, el elemento <audio> sigue sonando directo
-            }
+            } catch (err) {}
         }
 
         function formatTime(sec) {
@@ -1401,7 +1549,7 @@
             const statusBox = document.getElementById("jukebox-status");
             if (statusBox) {
                 statusBox.style.display = "block";
-                statusBox.innerHTML = `No se encontró el archivo <code>${filename}</code>. Colócalo en la misma carpeta que <code>index.html</code> para escucharlo en modo 16-Bit.`;
+                statusBox.innerHTML = `No se encontró el archivo <strong>${filename}</strong>. Colócalo en la misma carpeta que <code>index.html</code> para escucharlo en modo 16-Bit.`;
             }
         }
 
@@ -1412,7 +1560,6 @@
         });
 
         audioEl.addEventListener("play", () => {
-            // Pausar cualquier vídeo abierto para que no se pise el audio
             document.querySelectorAll("video").forEach(v => v.pause());
             updateMusicUI();
         });
@@ -1456,15 +1603,15 @@
                 </div>
             `).join("");
 
-            const barsHTML = Array.from({ length: 14 }, () => `<div class="eq-bar"></div>`).join("");
+            const barsHTML = Array.from({ length: 12 }, () => `<div class="eq-bar"></div>`).join("");
 
             createWindow({
                 id: "win-music",
-                title: "🎵 16-Bit Music — Jukebox",
+                title: "16-Bit Music — Jukebox",
                 headerColor: "yellow",
                 width: "min(92vw, 430px)",
                 left: "230px",
-                top: "85px",
+                top: "70px",
                 contentHTML: `
                     <div class="jukebox-screen">
                         <div class="jukebox-top-row">
@@ -1484,9 +1631,9 @@
                     <div class="jukebox-status-box" id="jukebox-status"></div>
 
                     <div class="jukebox-controls">
-                        <button class="btn-pop" id="jb-prev-btn" style="background:#FFFDF7; color:#111; padding:0.55rem 0.9rem;">⏮</button>
-                        <button class="btn-pop" id="jb-play-btn" style="background:#00C853; color:#FFFDF7; min-width:125px;">▶ Play</button>
-                        <button class="btn-pop" id="jb-next-btn" style="background:#FFFDF7; color:#111; padding:0.55rem 0.9rem;">⏭</button>
+                        <button class="btn-pop" id="jb-prev-btn" style="background:#FFFDF7; color:#140D0B; padding:8px 14px;">⏮️</button>
+                        <button class="btn-pop" id="jb-play-btn" style="background:#229922; color:#FFFDF7; min-width:125px;">▶ Play</button>
+                        <button class="btn-pop" id="jb-next-btn" style="background:#FFFDF7; color:#140D0B; padding:8px 14px;">⏭️</button>
                     </div>
 
                     <div class="track-list">${trackRowsHTML}</div>
@@ -1538,12 +1685,14 @@
                     });
 
                     if (eqInterval) clearInterval(eqInterval);
+                    const eqColors = ["#FFCC00", "#EE1C25", "#0077E6", "#229922"];
                     eqInterval = setInterval(() => {
                         const bars = document.querySelectorAll("#jb-eq .eq-bar");
-                        bars.forEach(b => {
-                            b.style.height = audioEl.paused ? "4px" : `${Math.floor(4 + Math.random() * 18)}px`;
+                        bars.forEach((b, i) => {
+                            b.style.height = audioEl.paused ? "4px" : `${Math.floor(4 + Math.random() * 20)}px`;
+                            b.style.backgroundColor = eqColors[i % eqColors.length];
                         });
-                    }, 130);
+                    }, 120);
                 }
             });
         }
