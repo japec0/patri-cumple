@@ -794,23 +794,105 @@
                 width: 94px;
             }
         }
+    
+        /* ===== PULIDO: cielo animado, mural, miniaturas y bienvenida ===== */
+        #lock-screen {
+            background-image: radial-gradient(rgba(255, 253, 247, 0.16) 2px, transparent 2.6px);
+            background-size: 16px 16px;
+        }
+        .lock-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        .cl-edge { fill: var(--ink-black); stroke: var(--ink-black); stroke-width: 10; stroke-linejoin: round; }
+        .cl-fill { fill: var(--pop-white); }
+        .cloud { position: absolute; left: 0; width: var(--w); height: auto; animation: cloudDrift var(--d) linear infinite; animation-delay: var(--delay); }
+        @keyframes cloudDrift { from { transform: translateX(-45vw); } to { transform: translateX(115vw); } }
+        .plane-track { position: absolute; top: 11%; left: 0; width: 520px; animation: planeFly 20s linear infinite; }
+        .plane-track svg { width: 100%; height: auto; overflow: visible; }
+        @keyframes planeFly { 0% { transform: translateX(-520px); } 75%, 100% { transform: translateX(calc(100vw + 20px)); } }
+        .plane-bob { animation: planeBob 2.6s ease-in-out infinite; }
+        @keyframes planeBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+        .contrail { animation: contrailFlow 1s linear infinite; }
+        @keyframes contrailFlow { to { stroke-dashoffset: -42; } }
+
+        #desktop::before {
+            content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background-image: radial-gradient(rgba(20, 13, 11, 0.28) 1.8px, transparent 2.3px);
+            background-size: 13px 13px;
+            -webkit-mask-image: linear-gradient(135deg, transparent 58%, #000 100%);
+            mask-image: linear-gradient(135deg, transparent 58%, #000 100%);
+            -webkit-mask-size: 50% 33.3334%; mask-size: 50% 33.3334%;
+        }
+
+        .video-thumb {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            border: 2.5px solid var(--ink-black); border-radius: 8px;
+            background-color: var(--ink-black); overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .video-thumb video { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .thumb-fallback { position: absolute; font-size: 1.5rem; }
+        .thumb-play {
+            position: absolute; z-index: 2; right: 4px; bottom: 4px; width: 20px; height: 20px;
+            border-radius: 50%; background-color: var(--pop-yellow); border: 2px solid var(--ink-black);
+            font-size: 8px; display: flex; align-items: center; justify-content: center; padding-left: 1px;
+        }
+
+        #welcome { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; background: rgba(20, 13, 11, 0.5); padding: 16px; }
+        #welcome.open { display: flex; }
+        .welcome-card {
+            width: min(92vw, 400px); background-color: var(--pop-white); border: var(--border-thick);
+            border-radius: 22px; box-shadow: 10px 10px 0 var(--ink-black); overflow: hidden; text-align: center;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .welcome-head {
+            background-color: var(--pop-red); color: var(--pop-white); border-bottom: var(--border-thick);
+            padding: 16px 18px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1;
+        }
+        .welcome-body { padding: 18px 22px 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .welcome-body p { font-weight: 700; font-size: 15px; line-height: 1.45; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cloud, .plane-bob, .contrail { animation: none; }
+            .plane-track { animation: none; transform: translateX(30vw); }
+        }
     </style>
 </head>
 <body>
 
      <!-- ================= PANTALLA DE BLOQUEO ================= -->
     <div id="lock-screen">
-        <!-- PEGA ESTE BLOQUE SVG AQUÍ PARA EL AVIÓN Y LA ESTELA -->
-        <svg class="lock-bg-art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;">
-            <path d="M -50 230 Q 220 140 430 165" fill="none" stroke="#FFFDF7" stroke-width="14" stroke-dasharray="24 18" stroke-linecap="round"/>
-            <g transform="translate(880, 120) rotate(-14)">
-                <path d="M 0 40 L 140 10 L 180 25 L 145 48 L 175 75 L 150 82 L 105 55 L 45 72 L 30 95 L 12 92 L 22 62 L -10 52 Z" fill="#FFFDF7" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
-                <circle cx="115" cy="30" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
-                <circle cx="92" cy="35" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
-                <circle cx="69" cy="40" r="6" fill="#0057FF" stroke="#111111" stroke-width="3"/>
-            </g>
-            <polygon points="180,620 205,675 265,680 220,720 233,778 180,748 127,778 140,720 95,680 155,675" fill="#0057FF" stroke="#111111" stroke-width="7"/>
-        </svg>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="cloud-shape"><circle cx="58" cy="64" r="26"/><circle cx="100" cy="46" r="34"/><circle cx="146" cy="62" r="28"/><rect x="46" y="62" width="130" height="28" rx="14"/></g></defs></svg>
+        <div class="lock-sky" aria-hidden="true">
+            <svg class="cloud" viewBox="0 0 200 100" style="top:70%;--w:230px;--d:52s;--delay:-14s"><use href="#cloud-shape" class="cl-edge"/><use href="#cloud-shape" class="cl-fill"/></svg>
+            <svg class="cloud" viewBox="0 0 200 100" style="top:8%;--w:150px;--d:64s;--delay:-40s"><use href="#cloud-shape" class="cl-edge"/><use href="#cloud-shape" class="cl-fill"/></svg>
+            <svg class="cloud" viewBox="0 0 200 100" style="top:40%;--w:180px;--d:44s;--delay:-6s"><use href="#cloud-shape" class="cl-edge"/><use href="#cloud-shape" class="cl-fill"/></svg>
+            <svg class="cloud" viewBox="0 0 200 100" style="top:84%;--w:140px;--d:58s;--delay:-30s"><use href="#cloud-shape" class="cl-edge"/><use href="#cloud-shape" class="cl-fill"/></svg>
+            <div class="plane-track">
+                <svg class="plane-bob" viewBox="-330 -30 650 190">
+                    <defs><clipPath id="fus-clip"><path d="M 6 40 L 235 38 C 270 38 298 50 302 64 C 304 74 290 82 262 82 L 110 82 C 60 80 30 60 6 48 Z"/></clipPath></defs>
+                    <path class="contrail" d="M -320 96 Q -160 70 -8 48" fill="none" stroke="#FFFDF7" stroke-width="12" stroke-dasharray="24 18" stroke-linecap="round"/>
+                    <g transform="rotate(-4 150 62)" stroke-linejoin="round" stroke-linecap="round">
+                        <path d="M 196 44 L 128 2 L 98 2 L 150 44 Z" fill="#D9A800" stroke="#140D0B" stroke-width="5"/>
+                        <path d="M 62 44 L 24 22 L 46 20 L 88 42 Z" fill="#D9A800" stroke="#140D0B" stroke-width="5"/>
+                        <path d="M 100 48 L 54 -16 L 28 -16 L 32 48 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6"/>
+                        <circle cx="46" cy="10" r="9" fill="#FFCC00" stroke="#140D0B" stroke-width="3.5"/>
+                        <path d="M 6 40 L 235 38 C 270 38 298 50 302 64 C 304 74 290 82 262 82 L 110 82 C 60 80 30 60 6 48 Z" fill="#FFFDF7"/>
+                        <g clip-path="url(#fus-clip)">
+                            <rect x="-5" y="66" width="330" height="8" fill="#EE1C25" stroke="#140D0B" stroke-width="3.5"/>
+                            <rect x="-5" y="74" width="330" height="16" fill="#FFCC00" stroke="#140D0B" stroke-width="3.5"/>
+                        </g>
+                        <path d="M 6 40 L 235 38 C 270 38 298 50 302 64 C 304 74 290 82 262 82 L 110 82 C 60 80 30 60 6 48 Z" fill="none" stroke="#140D0B" stroke-width="6"/>
+                        <path d="M 72 56 L 28 80 L 4 80 L 26 54 Z" fill="#FFCC00" stroke="#140D0B" stroke-width="5"/>
+                        <path d="M 150 74 L 60 128 L 92 128 L 214 70" fill="#FFCC00" stroke="#140D0B" stroke-width="6"/>
+                        <rect x="158" y="80" width="16" height="10" fill="#140D0B"/>
+                        <rect x="138" y="88" width="58" height="22" rx="11" fill="#EE1C25" stroke="#140D0B" stroke-width="5"/>
+                        <ellipse cx="192" cy="99" rx="5" ry="8" fill="#140D0B"/>
+                        <path d="M 256 46 L 282 46 Q 293 48 298 58 L 256 58 Z" fill="#140D0B"/>
+                        <path d="M 262 51 L 276 51" stroke="#FFFDF7" stroke-width="2.5" fill="none"/>
+                        <rect x="96" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="112" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="128" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="144" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="160" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="176" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="192" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="208" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/><rect x="224" y="50" width="9" height="11" rx="4.5" fill="#0077E6" stroke="#140D0B" stroke-width="3"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
 
         <div class="lock-card" id="lock-card" style="position:relative; z-index:2;">
 
@@ -999,6 +1081,16 @@
         <div id="clock-box">00:00</div>
     </footer>
 
+    <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+            <div class="welcome-head" id="welcome-title"></div>
+            <div class="welcome-body">
+                <p id="welcome-text"></p>
+                <button class="btn-pop" id="welcome-btn"></button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /* =====================================================================
            CONFIGURACIÓN DE ARCHIVOS (EDITA AQUÍ TUS CANCIONES Y VÍDEOS)
@@ -1062,6 +1154,35 @@
 
         const PASSWORD_CORRECTA = "1234";
 
+        // 3. MENSAJE DE BIENVENIDA (edítalo a tu gusto)
+        const MENSAJE_BIENVENIDA = {
+            titulo: "¡Feliz cumpleaños, Patri!",
+            texto: "Este ordenador está lleno de gente que te quiere. Abre las carpetas, prueba el modo aleatorio y pon música mientras ves los vídeos.",
+            boton: "Entrar al escritorio"
+        };
+
+        let welcomeShown = false;
+        function showWelcome() {
+            if (welcomeShown) return;
+            welcomeShown = true;
+            document.getElementById("welcome-title").textContent = MENSAJE_BIENVENIDA.titulo;
+            document.getElementById("welcome-text").textContent = MENSAJE_BIENVENIDA.texto;
+            const btn = document.getElementById("welcome-btn");
+            btn.textContent = MENSAJE_BIENVENIDA.boton;
+            setTimeout(() => {
+                document.getElementById("welcome").classList.add("open");
+                btn.focus();
+            }, 550);
+        }
+        function closeWelcome() {
+            document.getElementById("welcome").classList.remove("open");
+            playUiBeep(660, 0.08);
+        }
+        document.getElementById("welcome-btn").addEventListener("click", closeWelcome);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeWelcome();
+        });
+
         /* ================= SONIDOS DEL SISTEMA ================= */
         let sysAudioCtx = null;
         function playUiBeep(freq = 520, dur = 0.08, type = "square") {
@@ -1100,6 +1221,7 @@
                 passError.textContent = "";
                 lockScreen.classList.add("unlocked");
                 playStartupFanfare();
+                showWelcome();
             } else {
                 passError.textContent = "Contraseña incorrecta. Inténtalo de nuevo.";
                 playUiBeep(180, 0.2, "sawtooth");
@@ -1350,7 +1472,7 @@
             const cards = lista.map((v, idx) => `
                 <div class="video-item" data-vid-id="${v.id}">
                     <span class="video-item-badge">#${String(idx + 1).padStart(2, "0")}</span>
-                    <div style="font-size:1.7rem;">🎬</div>
+                    <div class="video-thumb"><span class="thumb-fallback">🎬</span><video muted playsinline preload="metadata" src="${v.url}#t=0.6"></video><span class="thumb-play">▶</span></div>
                     <div class="video-item-title">${v.autor}</div>
                 </div>
             `).join("");
@@ -1364,6 +1486,7 @@
                 top: categoria === "malaga" ? "38px" : "78px",
                 contentHTML: `<div class="video-grid">${cards}</div>`,
                 onMount: (win) => {
+                    win.querySelectorAll(".video-thumb video").forEach(v => v.addEventListener("error", () => { v.style.display = "none"; }));
                     win.querySelectorAll(".video-item").forEach(card => {
                         card.addEventListener("click", () => {
                             const vidId = Number(card.dataset.vidId);
