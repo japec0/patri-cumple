@@ -817,15 +817,6 @@
         .contrail { animation: contrailFlow 1s linear infinite; }
         @keyframes contrailFlow { to { stroke-dashoffset: -42; } }
 
-        #desktop::before {
-            content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-            background-image: radial-gradient(rgba(20, 13, 11, 0.28) 1.8px, transparent 2.3px);
-            background-size: 13px 13px;
-            -webkit-mask-image: linear-gradient(135deg, transparent 58%, #000 100%);
-            mask-image: linear-gradient(135deg, transparent 58%, #000 100%);
-            -webkit-mask-size: 50% 33.3334%; mask-size: 50% 33.3334%;
-        }
-
         .video-thumb {
             position: relative; width: 100%; aspect-ratio: 16 / 9;
             border: 2.5px solid var(--ink-black); border-radius: 8px;
@@ -949,58 +940,7 @@
 
     <!-- ================= ESCRITORIO ================= -->
     <main id="desktop">
-        <!-- Fondo mural pop art de 6 viñetas (exactamente como la captura) -->
-        <svg class="desktop-bg" viewBox="0 0 1200 900" preserveAspectRatio="none">
-            <!-- Fila 1 -->
-            <rect x="0" y="0" width="600" height="300" fill="#FFCC00" stroke="#140D0B" stroke-width="7"/>
-            <rect x="600" y="0" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
-            <!-- Fila 2 -->
-            <rect x="0" y="300" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
-            <rect x="600" y="300" width="600" height="300" fill="#EE1C25" stroke="#140D0B" stroke-width="7"/>
-            <!-- Fila 3 -->
-            <rect x="0" y="600" width="600" height="300" fill="#FFCC00" stroke="#140D0B" stroke-width="7"/>
-            <rect x="600" y="600" width="600" height="300" fill="#0077E6" stroke="#140D0B" stroke-width="7"/>
-
-            <!-- Viñeta Superior Izquierda: Ojos y sonrisa -->
-            <g transform="translate(170, 55)">
-                <path d="M25 65 Q65 40 100 65 Q65 85 25 65 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
-                <circle cx="72" cy="64" r="10" fill="#140D0B"/>
-                <path d="M115 65 Q150 40 185 65 Q150 85 115 65 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
-                <circle cx="158" cy="64" r="10" fill="#140D0B"/>
-                <path d="M75 105 Q105 125 135 102" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
-            </g>
-
-            <!-- Viñeta Superior Derecha: Corazón rojo -->
-            <g transform="translate(820, 75)">
-                <path d="M80 132 C80 132 18 92 18 48 C18 24 38 14 56 14 C69 14 77 22 80 32 C83 22 91 14 104 14 C122 14 142 24 142 48 C142 92 80 132 80 132 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="7" stroke-linejoin="round"/>
-            </g>
-
-            <!-- Viñeta Central Izquierda: Dos corazones rojos -->
-            <g transform="translate(150, 385)">
-                <path d="M58 118 C58 118 14 84 14 48 C14 28 28 18 42 18 C51 18 56 25 58 33 C60 25 65 18 74 18 C88 18 102 28 102 48 C102 84 58 118 58 118 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6.5" stroke-linejoin="round"/>
-                <path d="M162 118 C162 118 118 84 118 48 C118 28 132 18 146 18 C155 18 160 25 162 33 C164 25 169 18 178 18 C192 18 206 28 206 48 C206 84 162 118 162 118 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6.5" stroke-linejoin="round"/>
-            </g>
-
-            <!-- Viñeta Central Derecha: Arco verde y llama amarilla -->
-            <g transform="translate(790, 370)">
-                <path d="M75 85 C115 35 175 45 165 135" fill="none" stroke="#229922" stroke-width="18" stroke-linecap="round"/>
-                <path d="M75 85 C115 35 175 45 165 135" fill="none" stroke="#140D0B" stroke-width="5" stroke-linecap="round"/>
-                <path d="M118 135 C106 115 118 96 125 88 C132 98 144 115 132 135 Z" fill="#FFCC00" stroke="#140D0B" stroke-width="5.5" stroke-linejoin="round"/>
-            </g>
-
-            <!-- Viñeta Inferior Izquierda: Trazo sonrisa -->
-            <g transform="translate(170, 680)">
-                <path d="M35 55 Q100 105 165 55" fill="none" stroke="#140D0B" stroke-width="7" stroke-linecap="round"/>
-                <path d="M28 48 Q38 56 32 66" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
-                <path d="M172 48 Q162 56 168 66" fill="none" stroke="#140D0B" stroke-width="6" stroke-linecap="round"/>
-            </g>
-
-            <!-- Viñeta Inferior Derecha: Corona / Estrella roja -->
-            <g transform="translate(800, 675)">
-                <path d="M100 32 C112 32 118 46 118 60 C138 42 172 46 182 70 C168 86 146 92 126 92 L138 128 L62 128 L74 92 C54 92 32 86 18 70 C28 46 62 42 82 60 C82 46 88 32 100 32 Z" fill="#EE1C25" stroke="#140D0B" stroke-width="6" stroke-linejoin="round"/>
-                <polygon points="92,34 108,34 100,16" fill="#FFCC00" stroke="#140D0B" stroke-width="4.5" stroke-linejoin="round"/>
-            </g>
-        </svg>
+        <!-- Fondo: imagen definida en el CSS de #desktop (horizontal / vertical) -->
 
         <!-- ICONO 1: Carpeta Málaga (rayas azules y blancas, SIN TEXTO) -->
         <div class="desktop-icon" id="icon-malaga" style="top: 20px; left: 20px;" data-action="folder-malaga" title="Abrir carpeta">
@@ -1200,7 +1140,9 @@
             }, 550);
         }
         function closeWelcome() {
-            document.getElementById("welcome").classList.remove("open");
+            const w = document.getElementById("welcome");
+            if (!w.classList.contains("open")) return;
+            w.classList.remove("open");
             playUiBeep(660, 0.08);
         }
         document.getElementById("welcome-btn").addEventListener("click", closeWelcome);
@@ -1304,9 +1246,11 @@
         document.querySelectorAll(".desktop-icon").forEach(icon => {
             let isDragging = false;
             let moved = false;
-            let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+            let startX = 0, startY = 0, origLeft = 0, origTop = 0, lastTouch = 0;
 
             const onPointerDown = (e) => {
+                if (e.type === "mousedown" && Date.now() - lastTouch < 800) return;
+                if (e.type === "touchstart") lastTouch = Date.now();
                 isDragging = true;
                 moved = false;
                 const pt = e.touches ? e.touches[0] : e;
@@ -1332,7 +1276,8 @@
                 }
             };
 
-            const onPointerUp = () => {
+            const onPointerUp = (e) => {
+                if (e.type === "touchend") lastTouch = Date.now();
                 if (!isDragging) return;
                 isDragging = false;
                 icon.style.zIndex = 10;
@@ -1387,6 +1332,8 @@
             playUiBeep(580, 0.08);
             if (openWindows[id]) {
                 bringToFront(id);
+                openWindows[id].el.querySelector(".window-title").textContent = title;
+                openWindows[id].tab.textContent = title;
                 if (contentHTML) {
                     openWindows[id].el.querySelector(".window-body").innerHTML = contentHTML;
                     if (onMount) onMount(openWindows[id].el);
