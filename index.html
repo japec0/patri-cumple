@@ -208,6 +208,10 @@
             height: calc(100vh - var(--taskbar-height));
             overflow: hidden;
             background-color: var(--pop-white);
+            background-image: url("fondo-horizontal.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             border: 8px solid var(--pop-red);
             outline: 4px solid var(--ink-black);
             outline-offset: -8px;
@@ -853,6 +857,11 @@
         @media (prefers-reduced-motion: reduce) {
             .cloud, .plane-bob, .contrail { animation: none; }
             .plane-track { animation: none; transform: translateX(30vw); }
+        }
+    
+        /* Fondo vertical cuando la pantalla está en vertical */
+        @media (orientation: portrait) {
+            #desktop { background-image: url("fondo-vertical.jpg"); }
         }
     </style>
 </head>
