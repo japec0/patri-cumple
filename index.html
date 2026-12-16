@@ -459,6 +459,92 @@
             flex-wrap: wrap;
             gap: 8px;
         }
+        
+        /* ================= VIDEOLLAMADA ENTRANTE ================= */
+        #incoming-call-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 12000;
+            background: rgba(20, 13, 11, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #incoming-call-overlay.open {
+            display: flex;
+        }
+        .call-card {
+            width: min(92vw, 360px);
+            background-color: var(--pop-white);
+            border: var(--border-thick);
+            border-radius: 24px;
+            box-shadow: 10px 10px 0px var(--ink-black);
+            overflow: hidden;
+            text-align: center;
+            animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .call-header {
+            background-color: var(--pop-blue);
+            color: var(--pop-white);
+            border-bottom: var(--border-thick);
+            padding: 12px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        .call-body {
+            padding: 22px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .call-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background-color: var(--pop-yellow);
+            border: 4px solid var(--ink-black);
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            animation: callRing 0.8s ease-in-out infinite;
+        }
+        @keyframes callRing {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-10deg) scale(1.06); }
+            40% { transform: rotate(10deg) scale(1.06); }
+            60% { transform: rotate(-7deg) scale(1.03); }
+            80% { transform: rotate(7deg) scale(1.03); }
+        }
+        .call-number {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--ink-black);
+        }
+        .call-sub {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--pop-red);
+        }
+        .call-actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .call-actions .btn-pop {
+            flex: 1;
+            font-size: 15px;
+            padding: 12px 10px;
+        }
 
         /* ================= REPRODUCTOR 16-BIT MUSIC (IGUAL A LA CAPTURA) ================= */
         .jukebox-screen {
@@ -1072,6 +1158,21 @@
             </div>
         </div>
     </div>
+    
+    <!-- ================= VIDEOLLAMADA ENTRANTE ================= -->
+    <div id="incoming-call-overlay" role="dialog" aria-modal="true">
+        <div class="call-card">
+            <div class="call-header">📹 VIDEOLLAMADA ENTRANTE</div>
+            <div class="call-body">
+                <div class="call-avatar">?</div>
+                <div class="call-number">Número desconocido</div>
+                <div class="call-sub">Llamando ahora...</div>
+                <div class="call-actions">
+                    <button class="btn-pop" id="btn-accept-call" style="background-color: var(--pop-green);">📞 Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         /* =====================================================================
@@ -1319,6 +1420,7 @@
             lockScreen.classList.add("unlocked");
             playStartupFanfare();
             showWelcome();
+            iniciarTemporizadorVideollamada();
         }
 
         // Al bloquear desde el menú Inicio: entra directo, sin preguntas
@@ -1929,6 +2031,120 @@
                             b.style.backgroundColor = eqColors[i % eqColors.length];
                         });
                     }, 120);
+                }
+            });
+        }
+                /* ================= VIDEOLLAMADA SORPRESA A LOS 45 SEGUNDOS ================= */
+        // Pon aquí el nombre exacto del vídeo tardío (en la misma carpeta que index.html)
+        const VIDEO_VIDEOLLAMADA = {
+            autor: "Número desconocido",
+            url: "videollamada.mp4"
+        };
+
+        let callTimerStarted = false;
+        let ringInterval = null;
+        let estadoPrevioLlamada = {
+            musicaEstabaSonando: false,
+            videoPausado: null
+        };
+
+        function iniciarTemporizadorVideollamada() {
+            if (callTimerStarted) return;
+            callTimerStarted = true;
+            setTimeout(lanzarVideollamadaEntrante, 45000); // 45 segundos
+        }
+
+        function pausarTodoParaLlamada() {
+            // Guardar si la música estaba sonando y pausarla
+            estadoPrevioLlamada.musicaEstabaSonando = !audioEl.paused;
+            if (!audioEl.paused) {
+                audioEl.pause();
+            }
+
+            // Guardar si algún vídeo estaba reproduciéndose y pausarlo
+            estadoPrevioLlamada.videoPausado = null;
+            document.querySelectorAll("video").forEach(v => {
+                if (!v.paused && v.id !== "call-video-el") {
+                    estadoPrevioLlamada.videoPausado = v;
+                    v.pause();
+                }
+            });
+        }
+
+        function reanudarTrasLlamada() {
+            if (estadoPrevioLlamada.videoPausado) {
+                estadoPrevioLlamada.videoPausado.play().catch(() => {});
+                estadoPrevioLlamada.videoPausado = null;
+            } else if (estadoPrevioLlamada.musicaEstabaSonando) {
+                audioEl.play().catch(() => {});
+                estadoPrevioLlamada.musicaEstabaSonando = false;
+            }
+        }
+
+        function sonarTonoLlamada() {
+            playUiBeep(880, 0.12, "square");
+            setTimeout(() => playUiBeep(1108, 0.14, "square"), 140);
+            setTimeout(() => playUiBeep(880, 0.12, "square"), 300);
+            setTimeout(() => playUiBeep(1108, 0.18, "square"), 440);
+        }
+
+        function lanzarVideollamadaEntrante() {
+            // Si la pantalla está bloqueada de nuevo, esperar 3s y reintentar
+            if (!lockScreen.classList.contains("unlocked")) {
+                setTimeout(lanzarVideollamadaEntrante, 3000);
+                return;
+            }
+
+            pausarTodoParaLlamada();
+
+            const overlay = document.getElementById("incoming-call-overlay");
+            overlay.classList.add("open");
+
+            sonarTonoLlamada();
+            ringInterval = setInterval(sonarTonoLlamada, 2200);
+        }
+
+        document.getElementById("btn-accept-call").addEventListener("click", () => {
+            clearInterval(ringInterval);
+            document.getElementById("incoming-call-overlay").classList.remove("open");
+            abrirVentanaVideollamada();
+        });
+
+        function abrirVentanaVideollamada() {
+            const win = createWindow({
+                id: "win-videocall",
+                title: "📹 En llamada — Número desconocido",
+                headerColor: "red",
+                width: "min(94vw, 560px)",
+                left: "200px",
+                top: "42px",
+                contentHTML: `
+                    <div class="video-player-wrap">
+                        <video id="call-video-el" controls autoplay playsinline src="${VIDEO_VIDEOLLAMADA.url}"></video>
+                    </div>
+                    <div class="player-footer" style="background-color: var(--ink-black); color: var(--pop-white);">
+                        <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+                            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#229922;"></span>
+                            Conectado · ${VIDEO_VIDEOLLAMADA.autor}
+                        </div>
+                        <button class="btn-pop" id="btn-hangup-call" style="background-color: var(--pop-red); padding:6px 14px; font-size:13px;">📵 Colgar</button>
+                    </div>
+                `,
+                onMount: (w) => {
+                    const vidEl = w.querySelector("#call-video-el");
+
+                    // Asegurar que la ventana de videollamada quede por encima de todo
+                    zIndexCounter += 50;
+                    w.style.zIndex = zIndexCounter;
+
+                    const finalizarLlamada = () => {
+                        closeWindow("win-videocall");
+                        reanudarTrasLlamada();
+                    };
+
+                    vidEl.addEventListener("ended", finalizarLlamada);
+                    w.querySelector("#btn-hangup-call").addEventListener("click", finalizarLlamada);
+                    w.querySelector(".close").addEventListener("click", finalizarLlamada);
                 }
             });
         }
