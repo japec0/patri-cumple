@@ -1122,7 +1122,7 @@
         <div id="windows-layer"></div>
     </main>
 
-    <!-- ================= MENÚ INICIO Y BARRA DE TAREAS ================= -->
+<!-- ================= MENÚ INICIO Y BARRA DE TAREAS ================= -->
     <div id="start-menu">
         <div class="start-sidebar">CumpleOS</div>
         <div class="start-items-col">
@@ -1130,6 +1130,7 @@
             <div class="start-item" data-menu="folder-erasmus">⭐ Carpeta 02 (Erasmus)</div>
             <div class="start-item" data-menu="random-mode">🔀 Modo Aleatorio</div>
             <div class="start-item" data-menu="music-player">🎵 16-Bit Music</div>
+            <div class="start-item" id="menu-item-videocall" data-menu="video-call" style="display: none;">📹 Videollamada</div>
             <div class="start-item" data-menu="lock">🔒 Bloquear pantalla</div>
         </div>
     </div>
@@ -1680,6 +1681,10 @@
             if (action === "folder-erasmus") openFolderWindow("erasmus");
             if (action === "random-mode") openRandomPlayer();
             if (action === "music-player") openMusicPlayer();
+            if (action === "video-call") {
+                pausarTodoParaLlamada();
+                abrirVentanaVideollamada();
+            }
         }
 
         function openFolderWindow(categoria) {
@@ -2107,6 +2112,7 @@
         document.getElementById("btn-accept-call").addEventListener("click", () => {
             clearInterval(ringInterval);
             document.getElementById("incoming-call-overlay").classList.remove("open");
+            document.getElementById("menu-item-videocall").style.display = "flex";
             abrirVentanaVideollamada();
         });
 
