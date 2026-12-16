@@ -1166,7 +1166,7 @@
             <div class="call-body">
                 <div class="call-avatar">?</div>
                 <div class="call-number">Número desconocido</div>
-                <div class="call-sub">Llamando ahora...</div>
+                <div class="call-sub">Llamando...</div>
                 <div class="call-actions">
                     <button class="btn-pop" id="btn-accept-call" style="background-color: var(--pop-green);">📞 Aceptar</button>
                 </div>
@@ -2037,7 +2037,7 @@
                 /* ================= VIDEOLLAMADA SORPRESA A LOS 45 SEGUNDOS ================= */
         // Pon aquí el nombre exacto del vídeo tardío (en la misma carpeta que index.html)
         const VIDEO_VIDEOLLAMADA = {
-            autor: "Número desconocido",
+            autor: "Arthur",
             url: "arthur_erasmus.mp4"
         };
 
@@ -2051,7 +2051,7 @@
         function iniciarTemporizadorVideollamada() {
             if (callTimerStarted) return;
             callTimerStarted = true;
-            setTimeout(lanzarVideollamadaEntrante, 45000); // 45 segundos
+            setTimeout(lanzarVideollamadaEntrante, 120000); // 2 minutos
         }
 
         function pausarTodoParaLlamada() {
@@ -2113,7 +2113,7 @@
         function abrirVentanaVideollamada() {
             const win = createWindow({
                 id: "win-videocall",
-                title: "📹 En llamada — Número desconocido",
+                title: "📹 En llamada — Arthur",
                 headerColor: "red",
                 width: "min(94vw, 560px)",
                 left: "200px",
