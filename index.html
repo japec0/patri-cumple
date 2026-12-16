@@ -1118,6 +1118,34 @@
             <div class="icon-label">16-Bit Music</div>
         </div>
 
+                <!-- ICONO 5: Juego Vuelo Erasmus -->
+        <div class="desktop-icon" id="icon-game-flight" style="top: 20px; left: 142px;" data-action="game-flight">
+            <div class="icon-art">
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                    <rect x="6" y="6" width="52" height="52" rx="14" fill="#0077E6" stroke="#140D0B" stroke-width="4.5"/>
+                    <path d="M14 36 L44 26 L52 31 L43 37 L48 45 L41 47 L33 39 L21 44 L18 50 L13 49 L16 41 L10 39 Z" fill="#FFFDF7" stroke="#140D0B" stroke-width="3.5" stroke-linejoin="round"/>
+                    <polygon points="46,12 48,16 52,16 49,19 50,23 46,20 42,23 43,19 40,16 44,16" fill="#FFCC00" stroke="#140D0B" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="icon-label">Vuelo Erasmus</div>
+        </div>
+
+        <!-- ICONO 6: Juego Sopla las Velas -->
+        <div class="desktop-icon" id="icon-game-candles" style="top: 134px; left: 142px;" data-action="game-candles">
+            <div class="icon-art">
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                    <rect x="6" y="6" width="52" height="52" rx="14" fill="#EE1C25" stroke="#140D0B" stroke-width="4.5"/>
+                    <rect x="14" y="34" width="36" height="16" rx="4" fill="#FFFDF7" stroke="#140D0B" stroke-width="3.5"/>
+                    <path d="M14 39 Q20 44 26 39 Q32 44 38 39 Q44 44 50 39" fill="none" stroke="#FFCC00" stroke-width="3.5"/>
+                    <rect x="23" y="23" width="5" height="11" fill="#0077E6" stroke="#140D0B" stroke-width="2.5"/>
+                    <rect x="36" y="23" width="5" height="11" fill="#0077E6" stroke="#140D0B" stroke-width="2.5"/>
+                    <path d="M25.5 13 C23 17 23 20 25.5 21 C28 20 28 17 25.5 13 Z" fill="#FFCC00" stroke="#140D0B" stroke-width="2"/>
+                    <path d="M38.5 13 C36 17 36 20 38.5 21 C41 20 41 17 38.5 13 Z" fill="#FFCC00" stroke="#140D0B" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="icon-label">Sopla las 23</div>
+        </div>
+
         <!-- Contenedor de ventanas dinámicas -->
         <div id="windows-layer"></div>
     </main>
@@ -1132,6 +1160,8 @@
             <div class="start-item" data-menu="music-player">🎵 16-Bit Music</div>
             <div class="start-item" id="menu-item-videocall" data-menu="video-call" style="display: none;">📹 Videollamada</div>
             <div class="start-item" data-menu="lock">🔒 Bloquear pantalla</div>
+            <div class="start-item" data-menu="game-flight">✈️ Vuelo Erasmus</div>
+            <div class="start-item" data-menu="game-candles">🎂 Sopla las 23 velas</div>
         </div>
     </div>
 
@@ -1685,6 +1715,8 @@
                 pausarTodoParaLlamada();
                 abrirVentanaVideollamada();
             }
+            if (action === "game-flight") openFlightGame();
+            if (action === "game-candles") openCandlesGame();
         }
 
         function openFolderWindow(categoria) {
@@ -2151,6 +2183,745 @@
                     vidEl.addEventListener("ended", finalizarLlamada);
                     w.querySelector("#btn-hangup-call").addEventListener("click", finalizarLlamada);
                     w.querySelector(".close").addEventListener("click", finalizarLlamada);
+                }
+            });
+        }
+         
+        /* =====================================================================
+           MINIJUEGO 1: VUELO ERASMUS
+           ===================================================================== */
+        function openFlightGame() {
+            let animId = null;
+
+            createWindow({
+                id: "win-game-flight",
+                title: "✈️ Vuelo Erasmus",
+                headerColor: "",
+                width: "min(94vw, 540px)",
+                left: "160px",
+                top: "30px",
+                contentHTML: `
+                    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+                        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px;">
+                            <span id="fg-score" style="background:#FFCC00; border:2.5px solid #140D0B; border-radius:999px; padding:2px 12px;">Estrellas: 0</span>
+                            <span id="fg-landmark-badge" style="background:#0077E6; color:#FFFDF7; border:2.5px solid #140D0B; border-radius:999px; padding:2px 12px;">Destino: Praga</span>
+                            <span id="fg-best" style="background:#FFFDF7; border:2.5px solid #140D0B; border-radius:999px; padding:2px 12px;">Récord: 0</span>
+                        </div>
+                        <canvas id="flight-canvas" width="500" height="320" style="width:100%; height:auto; border:4px solid #140D0B; border-radius:12px; background:#0077E6; cursor:pointer; touch-action:none;"></canvas>
+                        <div style="font-size:12.5px; font-weight:700; text-align:center;">
+                            Toca la pantalla o pulsa Espacio para impulsar el avión · Esquiva las nubes y recoge estrellas
+                        </div>
+                    </div>
+                `,
+                onMount: (win) => {
+                    const canvas = win.querySelector("#flight-canvas");
+                    const ctx = canvas.getContext("2d");
+                    const scoreLbl = win.querySelector("#fg-score");
+                    const bestLbl = win.querySelector("#fg-best");
+                    const destBadge = win.querySelector("#fg-landmark-badge");
+
+                    const MONUMENTOS = [
+                        { nombre: "Praga", tipo: "praga", color: "#FFCC00" },
+                        { nombre: "Budapest", tipo: "budapest", color: "#EE1C25" },
+                        { nombre: "Berlín", tipo: "berlin", color: "#FFCC00" },
+                        { nombre: "Copenhague", tipo: "copenhague", color: "#229922" },
+                        { nombre: "Hamburgo", tipo: "hamburgo", color: "#EE1C25" },
+                        { nombre: "Selva Negra", tipo: "selva", color: "#229922" },
+                        { nombre: "Laponia", tipo: "laponia", color: "#FFFDF7" }
+                    ];
+
+                    let bestScore = 0;
+                    let state = "ready"; // ready, playing, gameover
+                    let score = 0;
+                    let frames = 0;
+                    let plane = { x: 95, y: 150, vy: 0, r: 16 };
+                    let clouds = [];
+                    let stars = [];
+                    let bgMonument = null;
+                    let monumentIdx = 0;
+
+                    function resetGame() {
+                        score = 0;
+                        frames = 0;
+                        plane = { x: 95, y: 150, vy: 0, r: 16 };
+                        clouds = [];
+                        stars = [];
+                        bgMonument = null;
+                        monumentIdx = 0;
+                        scoreLbl.textContent = "Estrellas: 0";
+                        destBadge.textContent = "Destino: Praga";
+                        state = "playing";
+                        flap();
+                    }
+
+                    function flap() {
+                        if (state === "ready" || state === "gameover") {
+                            resetGame();
+                            return;
+                        }
+                        plane.vy = -5.6;
+                        playUiBeep(640, 0.06, "triangle");
+                    }
+
+                    function spawnCloudAndStar() {
+                        const gapY = 75 + Math.random() * 145;
+                        clouds.push({
+                            x: canvas.width + 45,
+                            y: gapY,
+                            w: 68,
+                            h: 36,
+                            speed: 2.7 + Math.min(2.2, score * 0.06)
+                        });
+                        // Estrella en una zona libre lejos de la nube
+                        const starY = gapY > 160 ? gapY - 68 : gapY + 68;
+                        stars.push({
+                            x: canvas.width + 55,
+                            y: Math.max(30, Math.min(canvas.height - 35, starY)),
+                            r: 13,
+                            collected: false,
+                            speed: 2.7 + Math.min(2.2, score * 0.06)
+                        });
+                    }
+
+                    function drawPopCloud(x, y, w, h) {
+                        ctx.save();
+                        ctx.fillStyle = "#FFFDF7";
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.arc(x - w * 0.22, y + 4, h * 0.45, 0, Math.PI * 2);
+                        ctx.arc(x, y - 4, h * 0.58, 0, Math.PI * 2);
+                        ctx.arc(x + w * 0.24, y + 4, h * 0.45, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    function drawPopStar(x, y, r) {
+                        ctx.save();
+                        ctx.translate(x, y);
+                        ctx.rotate(frames * 0.04);
+                        ctx.fillStyle = "#FFCC00";
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        for (let i = 0; i < 10; i++) {
+                            const rad = i % 2 === 0 ? r : r * 0.46;
+                            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                            if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    function drawMonument(m) {
+                        ctx.save();
+                        ctx.translate(m.x, canvas.height - 26);
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 3.5;
+
+                        // Cartelito pop art del monumento
+                        ctx.fillStyle = "#FFCC00";
+                        ctx.fillRect(-52, -135, 104, 22);
+                        ctx.strokeRect(-52, -135, 104, 22);
+                        ctx.fillStyle = "#140D0B";
+                        ctx.font = "bold 12px Fredoka, sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText(m.nombre.toUpperCase(), 0, -120);
+
+                        if (m.tipo === "berlin") {
+                            ctx.fillStyle = "#F4EFE6";
+                            ctx.fillRect(-45, -75, 90, 14);
+                            ctx.strokeRect(-45, -75, 90, 14);
+                            for (let i = -36; i <= 36; i += 18) {
+                                ctx.fillRect(i - 4, -61, 8, 61);
+                                ctx.strokeRect(i - 4, -61, 8, 61);
+                            }
+                            ctx.fillStyle = "#229922";
+                            ctx.fillRect(-14, -92, 28, 17);
+                            ctx.strokeRect(-14, -92, 28, 17);
+                        } else if (m.tipo === "budapest") {
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.fillRect(-55, -55, 110, 55);
+                            ctx.strokeRect(-55, -55, 110, 55);
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.beginPath();
+                            ctx.arc(0, -55, 22, Math.PI, 0);
+                            ctx.fill();
+                            ctx.stroke();
+                            ctx.fillRect(-4, -95, 8, 20);
+                            ctx.strokeRect(-4, -95, 8, 20);
+                        } else if (m.tipo === "praga") {
+                            ctx.fillStyle = "#D9A800";
+                            ctx.fillRect(-55, -35, 110, 35);
+                            ctx.strokeRect(-55, -35, 110, 35);
+                            ctx.fillRect(-48, -85, 24, 50);
+                            ctx.strokeRect(-48, -85, 24, 50);
+                            ctx.fillStyle = "#140D0B";
+                            ctx.beginPath();
+                            ctx.moveTo(-52, -85);
+                            ctx.lineTo(-36, -108);
+                            ctx.lineTo(-20, -85);
+                            ctx.closePath();
+                            ctx.fill();
+                        } else if (m.tipo === "hamburgo") {
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.fillRect(-48, -40, 96, 40);
+                            ctx.strokeRect(-48, -40, 96, 40);
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.beginPath();
+                            ctx.moveTo(-48, -40);
+                            ctx.lineTo(-48, -85);
+                            ctx.quadraticCurveTo(0, -62, 48, -92);
+                            ctx.lineTo(48, -40);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                        } else if (m.tipo === "selva") {
+                            ctx.fillStyle = "#8B4513";
+                            ctx.fillRect(-32, -65, 64, 65);
+                            ctx.strokeRect(-32, -65, 64, 65);
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.beginPath();
+                            ctx.moveTo(-42, -65);
+                            ctx.lineTo(0, -98);
+                            ctx.lineTo(42, -65);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.beginPath();
+                            ctx.arc(0, -36, 15, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+                        } else if (m.tipo === "laponia") {
+                            ctx.strokeStyle = "#229922";
+                            ctx.lineWidth = 6;
+                            ctx.beginPath();
+                            ctx.moveTo(-50, -85);
+                            ctx.quadraticCurveTo(0, -110, 50, -80);
+                            ctx.stroke();
+                            ctx.strokeStyle = "#140D0B";
+                            ctx.lineWidth = 3.5;
+                            ctx.fillStyle = "#D9A800";
+                            ctx.fillRect(-34, -45, 68, 45);
+                            ctx.strokeRect(-34, -45, 68, 45);
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.beginPath();
+                            ctx.moveTo(-42, -45);
+                            ctx.lineTo(0, -72);
+                            ctx.lineTo(42, -45);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                        } else {
+                            // Copenhague: casitas de colores
+                            const cols = ["#FFCC00", "#EE1C25", "#FFFDF7", "#229922"];
+                            cols.forEach((c, idx) => {
+                                const bx = -48 + idx * 24;
+                                ctx.fillStyle = c;
+                                ctx.fillRect(bx, -62, 24, 62);
+                                ctx.strokeRect(bx, -62, 24, 62);
+                            });
+                        }
+                        ctx.restore();
+                    }
+
+                    function drawPlane() {
+                        ctx.save();
+                        ctx.translate(plane.x, plane.y);
+                        const angle = Math.max(-0.42, Math.min(0.55, plane.vy * 0.07));
+                        ctx.rotate(angle);
+
+                        // Cola roja
+                        ctx.fillStyle = "#EE1C25";
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        ctx.moveTo(-18, 0);
+                        ctx.lineTo(-28, -16);
+                        ctx.lineTo(-12, -16);
+                        ctx.lineTo(-6, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Fuselaje blanco con franja amarilla
+                        ctx.fillStyle = "#FFFDF7";
+                        ctx.beginPath();
+                        ctx.ellipse(2, 0, 26, 10, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Ala amarilla
+                        ctx.fillStyle = "#FFCC00";
+                        ctx.beginPath();
+                        ctx.moveTo(-4, 2);
+                        ctx.lineTo(-14, 16);
+                        ctx.lineTo(4, 16);
+                        ctx.lineTo(10, 2);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Ventanilla cabina
+                        ctx.fillStyle = "#0077E6";
+                        ctx.beginPath();
+                        ctx.arc(16, -2, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.restore();
+                    }
+
+                    function loop() {
+                        if (!document.getElementById("win-game-flight")) return;
+                        frames++;
+
+                        // Fondo cielo con trama pop art
+                        ctx.fillStyle = "#0077E6";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        // Monumento de fondo pasando
+                        if (bgMonument) {
+                            bgMonument.x -= 1.4;
+                            drawMonument(bgMonument);
+                            if (bgMonument.x < -90) bgMonument = null;
+                        }
+
+                        // Suelo pop art amarillo
+                        ctx.fillStyle = "#FFCC00";
+                        ctx.fillRect(0, canvas.height - 26, canvas.width, 26);
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(0, canvas.height - 26);
+                        ctx.lineTo(canvas.width, canvas.height - 26);
+                        ctx.stroke();
+
+                        if (state === "playing") {
+                            plane.vy += 0.28;
+                            plane.y += plane.vy;
+
+                            if (frames % 88 === 0) {
+                                spawnCloudAndStar();
+                            }
+
+                            // Actualizar y comprobar nubes
+                            for (let i = clouds.length - 1; i >= 0; i--) {
+                                const c = clouds[i];
+                                c.x -= c.speed;
+                                drawPopCloud(c.x, c.y, c.w, c.h);
+
+                                if (Math.abs(plane.x - c.x) < (c.w * 0.42 + plane.r) &&
+                                    Math.abs(plane.y - c.y) < (c.h * 0.42 + plane.r)) {
+                                    state = "gameover";
+                                    playUiBeep(170, 0.25, "sawtooth");
+                                }
+                                if (c.x < -60) clouds.splice(i, 1);
+                            }
+
+                            // Actualizar y recoger estrellas
+                            for (let i = stars.length - 1; i >= 0; i--) {
+                                const s = stars[i];
+                                s.x -= s.speed;
+                                if (!s.collected) {
+                                    drawPopStar(s.x, s.y, s.r);
+                                    const dist = Math.hypot(plane.x - s.x, plane.y - s.y);
+                                    if (dist < plane.r + s.r + 4) {
+                                        s.collected = true;
+                                        score++;
+                                        if (score > bestScore) {
+                                            bestScore = score;
+                                            bestLbl.textContent = `Récord: ${bestScore}`;
+                                        }
+                                        scoreLbl.textContent = `Estrellas: ${score}`;
+                                        playUiBeep(880, 0.08, "triangle");
+
+                                        // Cada 3 estrellas aparece un monumento mítico
+                                        if (score % 3 === 0) {
+                                            const m = MONUMENTOS[monumentIdx % MONUMENTOS.length];
+                                            monumentIdx++;
+                                            bgMonument = { ...m, x: canvas.width + 70 };
+                                            destBadge.textContent = `Destino: ${m.nombre}`;
+                                        }
+                                    }
+                                }
+                                if (s.x < -40) stars.splice(i, 1);
+                            }
+
+                            // Límites arriba y suelo
+                            if (plane.y < 18) {
+                                plane.y = 18;
+                                plane.vy = 0;
+                            }
+                            if (plane.y > canvas.height - 40) {
+                                plane.y = canvas.height - 40;
+                                state = "gameover";
+                                playUiBeep(170, 0.25, "sawtooth");
+                            }
+                        } else {
+                            // Nubes decorativas flotando en reposo
+                            drawPopCloud(340, 85, 68, 34);
+                            drawPopCloud(430, 195, 62, 32);
+                            drawPopStar(260, 130, 13);
+                        }
+
+                        drawPlane();
+
+                        // Cartel central de inicio o fin de partida
+                        if (state !== "playing") {
+                            ctx.fillStyle = "rgba(255, 253, 247, 0.94)";
+                            ctx.strokeStyle = "#140D0B";
+                            ctx.lineWidth = 4;
+                            ctx.fillRect(110, 95, 280, 110);
+                            ctx.strokeRect(110, 95, 280, 110);
+
+                            ctx.fillStyle = "#140D0B";
+                            ctx.font = "bold 22px Fredoka, sans-serif";
+                            ctx.textAlign = "center";
+                            ctx.fillText(state === "ready" ? "¡Despega el Erasmus!" : "¡Choque con nube!", 250, 135);
+
+                            ctx.font = "bold 14px Space Grotesk, sans-serif";
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.fillText(state === "ready" ? "Toca para empezar a volar" : `Puntuación: ${score} · Toca para repetir`, 250, 172);
+                        }
+
+                        animId = requestAnimationFrame(loop);
+                    }
+
+                    const onTap = (e) => {
+                        e.preventDefault();
+                        flap();
+                    };
+                    const onKey = (e) => {
+                        if (e.code === "Space" && document.getElementById("win-game-flight")) {
+                            e.preventDefault();
+                            flap();
+                        }
+                    };
+
+                    canvas.addEventListener("mousedown", onTap);
+                    canvas.addEventListener("touchstart", onTap, { passive: false });
+                    window.addEventListener("keydown", onKey);
+
+                    win.querySelector(".close").addEventListener("click", () => {
+                        cancelAnimationFrame(animId);
+                        window.removeEventListener("keydown", onKey);
+                    });
+
+                    loop();
+                }
+            });
+        }
+
+        /* =====================================================================
+           MINIJUEGO 2: SOPLA LAS 23 VELAS (MICRÓFONO + BOTÓN TÁCTIL)
+           ===================================================================== */
+        function openCandlesGame() {
+            let micStream = null;
+            let micCtx = null;
+            let micRaf = null;
+
+            createWindow({
+                id: "win-game-candles",
+                title: "🎂 ¡Pide un deseo y sopla las 23 velas!",
+                headerColor: "red",
+                width: "min(94vw, 520px)",
+                left: "180px",
+                top: "35px",
+                contentHTML: `
+                    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+                        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:13.5px;">
+                            <span id="candles-left-lbl" style="background:#FFCC00; border:2.5px solid #140D0B; border-radius:999px; padding:3px 12px;">Velas encendidas: 23 / 23</span>
+                            <span id="mic-status-lbl" style="background:#0077E6; color:#FFFDF7; border:2.5px solid #140D0B; border-radius:999px; padding:3px 12px;">🎙️ Activando micro...</span>
+                        </div>
+
+                        <canvas id="cake-canvas" width="480" height="300" style="width:100%; height:auto; border:4px solid #140D0B; border-radius:14px; background:#FFCC00;"></canvas>
+
+                        <div style="display:flex; gap:10px; width:100%; justify-content:center; flex-wrap:wrap;">
+                            <button class="btn-pop" id="btn-manual-blow" style="background:#0077E6; flex:1; min-width:190px;">💨 Mantén pulsado para soplar</button>
+                            <button class="btn-pop" id="btn-relight-candles" style="background:#FFFDF7; color:#140D0B;">🔥 Encender de nuevo</button>
+                        </div>
+                    </div>
+                `,
+                onMount: (win) => {
+                    const canvas = win.querySelector("#cake-canvas");
+                    const ctx = canvas.getContext("2d");
+                    const leftLbl = win.querySelector("#candles-left-lbl");
+                    const micLbl = win.querySelector("#mic-status-lbl");
+                    const blowBtn = win.querySelector("#btn-manual-blow");
+                    const relightBtn = win.querySelector("#btn-relight-candles");
+
+                    // Crear las 23 velas repartidas en dos pisos de la tarta
+                    let velas = [];
+                    let confeti = [];
+                    let celebrando = false;
+                    let manualBlowing = false;
+                    let tick = 0;
+
+                    function crearVelas() {
+                        velas = [];
+                        confeti = [];
+                        celebrando = false;
+                        // 11 velas en el piso superior + 12 velas en el piso inferior = 23 velas
+                        for (let i = 0; i < 11; i++) {
+                            velas.push({
+                                x: 150 + i * 18,
+                                y: 112,
+                                lit: true,
+                                flicker: Math.random() * 6,
+                                smoke: 0
+                            });
+                        }
+                        for (let i = 0; i < 12; i++) {
+                            velas.push({
+                                x: 118 + i * 22,
+                                y: 175,
+                                lit: true,
+                                flicker: Math.random() * 6,
+                                smoke: 0
+                            });
+                        }
+                        actualizarContador();
+                    }
+
+                    function actualizarContador() {
+                        const encendidas = velas.filter(v => v.lit).length;
+                        leftLbl.textContent = `Velas encendidas: ${encendidas} / 23`;
+
+                        if (encendidas === 0 && !celebrando) {
+                            celebrando = true;
+                            playStartupFanfare();
+                            const colores = ["#EE1C25", "#0077E6", "#229922", "#FFFDF7", "#140D0B"];
+                            for (let i = 0; i < 85; i++) {
+                                confeti.push({
+                                    x: Math.random() * canvas.width,
+                                    y: -10 - Math.random() * 140,
+                                    vx: (Math.random() - 0.5) * 3,
+                                    vy: 2 + Math.random() * 3.5,
+                                    color: colores[i % colores.length],
+                                    size: 6 + Math.random() * 6
+                                });
+                            }
+                        }
+                    }
+
+                    function aplicarSoplido(intensidad = 1) {
+                        const encendidas = velas.filter(v => v.lit);
+                        if (encendidas.length === 0) return;
+
+                        // Apaga entre 1 y 3 velas aleatorias por ráfaga de aire
+                        const cantidad = Math.min(encendidas.length, Math.max(1, Math.round(intensidad * 2)));
+                        for (let i = 0; i < cantidad; i++) {
+                            const idx = Math.floor(Math.random() * encendidas.length);
+                            const v = encendidas.splice(idx, 1)[0];
+                            if (v) {
+                                v.lit = false;
+                                v.smoke = 35;
+                            }
+                        }
+                        actualizarContador();
+                    }
+
+                    // Activar detección de soplido por micrófono
+                    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                        navigator.mediaDevices.getUserMedia({ audio: true })
+                            .then(stream => {
+                                if (!document.getElementById("win-game-candles")) {
+                                    stream.getTracks().forEach(t => t.stop());
+                                    return;
+                                }
+                                micStream = stream;
+                                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                                micCtx = new AudioCtx();
+                                const src = micCtx.createMediaStreamSource(stream);
+                                const analyser = micCtx.createAnalyser();
+                                analyser.fftSize = 256;
+                                src.connect(analyser);
+
+                                micLbl.textContent = "🎙️ ¡Sopla al micrófono!";
+                                micLbl.style.backgroundColor = "#229922";
+
+                                const data = new Uint8Array(analyser.frequencyBinCount);
+                                let cooldown = 0;
+
+                                function checkMic() {
+                                    if (!document.getElementById("win-game-candles")) return;
+                                    analyser.getByteFrequencyData(data);
+                                    // Los soplidos generan mucha energía en frecuencias graves
+                                    let lowSum = 0;
+                                    for (let i = 0; i < 16; i++) lowSum += data[i];
+                                    const avg = lowSum / 16;
+
+                                    if (cooldown > 0) cooldown--;
+                                    if (avg > 115 && cooldown === 0) {
+                                        aplicarSoplido(avg > 165 ? 2 : 1);
+                                        cooldown = 6;
+                                    }
+                                    micRaf = requestAnimationFrame(checkMic);
+                                }
+                                checkMic();
+                            })
+                            .catch(() => {
+                                micLbl.textContent = "💨 Usa el botón azul";
+                                micLbl.style.backgroundColor = "#EE1C25";
+                            });
+                    } else {
+                        micLbl.textContent = "💨 Usa el botón azul";
+                    }
+
+                    // Botón táctil / ratón de respaldo para soplar
+                    let manualInterval = null;
+                    const startManual = (e) => {
+                        e.preventDefault();
+                        manualBlowing = true;
+                        aplicarSoplido(1);
+                        clearInterval(manualInterval);
+                        manualInterval = setInterval(() => aplicarSoplido(1), 150);
+                    };
+                    const stopManual = () => {
+                        manualBlowing = false;
+                        clearInterval(manualInterval);
+                    };
+
+                    blowBtn.addEventListener("mousedown", startManual);
+                    blowBtn.addEventListener("touchstart", startManual, { passive: false });
+                    window.addEventListener("mouseup", stopManual);
+                    window.addEventListener("touchend", stopManual);
+
+                    relightBtn.addEventListener("click", () => {
+                        playUiBeep(600, 0.08);
+                        crearVelas();
+                    });
+
+                    function drawCakeScene() {
+                        if (!document.getElementById("win-game-candles")) return;
+                        tick++;
+
+                        // Fondo pop art amarillo con lunares suaves
+                        ctx.fillStyle = "#FFCC00";
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        // Plato de la tarta
+                        ctx.fillStyle = "#FFFDF7";
+                        ctx.strokeStyle = "#140D0B";
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.ellipse(240, 262, 175, 18, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Piso inferior de la tarta (Azul eléctrico)
+                        ctx.fillStyle = "#0077E6";
+                        ctx.fillRect(95, 195, 290, 65);
+                        ctx.strokeRect(95, 195, 290, 65);
+
+                        // Glaseado blanco piso inferior
+                        ctx.fillStyle = "#FFFDF7";
+                        ctx.beginPath();
+                        ctx.moveTo(95, 195);
+                        ctx.lineTo(385, 195);
+                        ctx.lineTo(385, 212);
+                        for (let x = 385; x >= 95; x -= 29) {
+                            ctx.quadraticCurveTo(x - 14.5, 224, x - 29, 212);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Piso superior de la tarta (Rojo pop art)
+                        ctx.fillStyle = "#EE1C25";
+                        ctx.fillRect(135, 132, 210, 63);
+                        ctx.strokeRect(135, 132, 210, 63);
+
+                        // Glaseado blanco piso superior
+                        ctx.fillStyle = "#FFFDF7";
+                        ctx.beginPath();
+                        ctx.moveTo(135, 132);
+                        ctx.lineTo(345, 132);
+                        ctx.lineTo(345, 148);
+                        for (let x = 345; x >= 135; x -= 30) {
+                            ctx.quadraticCurveTo(x - 15, 160, x - 30, 148);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Dibujar las 23 velas
+                        velas.forEach(v => {
+                            // Cuerpo de la vela
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.strokeStyle = "#140D0B";
+                            ctx.lineWidth = 2.5;
+                            ctx.fillRect(v.x - 4, v.y, 8, 22);
+                            ctx.strokeRect(v.x - 4, v.y, 8, 22);
+
+                            // Rayita decorativa
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.fillRect(v.x - 4, v.y + 8, 8, 4);
+
+                            if (v.lit) {
+                                const sway = Math.sin(tick * 0.22 + v.flicker) * (manualBlowing ? 5 : 1.8);
+                                ctx.fillStyle = "#FFCC00";
+                                ctx.beginPath();
+                                ctx.moveTo(v.x, v.y - 16);
+                                ctx.quadraticCurveTo(v.x + 7 + sway, v.y - 6, v.x, v.y - 1);
+                                ctx.quadraticCurveTo(v.x - 7 + sway, v.y - 6, v.x, v.y - 16);
+                                ctx.fill();
+                                ctx.stroke();
+                            } else if (v.smoke > 0) {
+                                v.smoke -= 0.7;
+                                ctx.strokeStyle = `rgba(20, 13, 11, ${v.smoke / 45})`;
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                ctx.moveTo(v.x, v.y - 3);
+                                ctx.quadraticCurveTo(v.x + 6, v.y - 14, v.x - 3, v.y - 24);
+                                ctx.stroke();
+                            }
+                        });
+
+                        // Mensaje y confeti al apagar las 23 velas
+                        if (celebrando) {
+                            confeti.forEach(c => {
+                                c.x += c.vx;
+                                c.y += c.vy;
+                                if (c.y > canvas.height) c.y = -10;
+                                ctx.fillStyle = c.color;
+                                ctx.strokeStyle = "#140D0B";
+                                ctx.lineWidth = 2;
+                                ctx.fillRect(c.x, c.y, c.size, c.size);
+                                ctx.strokeRect(c.x, c.y, c.size, c.size);
+                            });
+
+                            ctx.fillStyle = "#FFFDF7";
+                            ctx.strokeStyle = "#140D0B";
+                            ctx.lineWidth = 4;
+                            ctx.fillRect(75, 24, 330, 54);
+                            ctx.strokeRect(75, 24, 330, 54);
+
+                            ctx.fillStyle = "#EE1C25";
+                            ctx.font = "bold 24px Fredoka, sans-serif";
+                            ctx.textAlign = "center";
+                            ctx.fillText("¡FELICES 23 AÑOS, PATRI!", 240, 59);
+                        }
+
+                        requestAnimationFrame(drawCakeScene);
+                    }
+
+                    // Apagar el micrófono al cerrar la ventana
+                    win.querySelector(".close").addEventListener("click", () => {
+                        cancelAnimationFrame(micRaf);
+                        clearInterval(manualInterval);
+                        if (micStream) micStream.getTracks().forEach(t => t.stop());
+                        if (micCtx) micCtx.close().catch(() => {});
+                    });
+
+                    crearVelas();
+                    drawCakeScene();
                 }
             });
         }
