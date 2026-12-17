@@ -1796,9 +1796,15 @@
         }
 
         let randomBag = [];
+        let firstRandomPlayed = false;
+
         function getNextRandomVideo() {
+            if (!firstRandomPlayed) {
+                firstRandomPlayed = true;
+                return VIDEOS_CUMPLEANOS.find(v => v.id === 24);
+            }
             if (randomBag.length === 0) {
-                randomBag = [...VIDEOS_CUMPLEANOS];
+                randomBag = VIDEOS_CUMPLEANOS.filter(v => v.id !== 24);
                 for (let i = randomBag.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [randomBag[i], randomBag[j]] = [randomBag[j], randomBag[i]];
